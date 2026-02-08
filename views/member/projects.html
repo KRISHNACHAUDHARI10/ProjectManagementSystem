@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Projects</title>
+  <link rel="stylesheet" href="/public/css/admin-dashboard.css" />
+  <link rel="stylesheet" href="/public/css/pm-common.css" />
+  <style>
+    .member-project-card {
+      display: block;
+      padding: 20px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: #fff;
+      color: inherit;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .member-project-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .member-project-card-name {
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .member-project-card-desc {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .member-project-card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .member-project-card-status {
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .member-project-card-priority {
+      color: #6b7280;
+    }
+
+    .member-project-card-action {
+      margin-top: 12px;
+    }
+
+    .btn-request-join {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      background: rgb(3, 94, 252);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-request-join:hover {
+      background: rgb(2, 78, 209);
+    }
+
+    .btn-request-join:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .badge-pending {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .badge-joined {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="org-dropdown-wrapper">
+        <button type="button" class="org-switcher" id="orgSwitcherBtn">
+          <span class="org-switcher-photo-wrap" id="orgSwitcherPhotoWrap"><span
+              class="org-switcher-photo-placeholder">🏢</span></span>
+          <span class="org-switcher-name" id="orgSwitcherName">Select organization</span>
+          <span class="org-switcher-arrow">▼</span>
+        </button>
+        <div class="org-dropdown-list" id="orgDropdownList"></div>
+      </div>
+      <nav class="admin-nav">
+        <a href="/member/dashboard" class="admin-nav-item">
+          <span class="icon">🏠</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/member/projects" class="admin-nav-item active">
+          <span class="icon">🔍</span>
+          <span>Browse Projects</span>
+        </a>
+        <div class="admin-nav-item nav-toggle" data-target="memberProjectsSubmenu">
+          <span class="icon">📁</span>
+          <span>My Projects</span>
+          <span class="chevron">▸</span>
+        </div>
+        <div id="memberProjectsSubmenu" class="admin-nav-submenu" aria-hidden="true"></div>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-header-left"></div>
+        <div class="admin-header-right">
+          <button class="theme-toggle theme-toggle--icon" id="themeToggleBtn" type="button">
+            <span class="theme-icon">☼</span>
+            <span class="theme-icon">☾</span>
+          </button>
+          <div class="avatar-wrapper">
+            <div class="admin-avatar" id="pmAvatar">M</div>
+            <div class="avatar-menu" id="avatarMenu">
+              <button class="avatar-menu-item" id="logoutMenuItem" type="button">Logout</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="admin-content-card">
+        <h2 class="admin-section-title">Browse Projects</h2>
+        <p class="admin-section-subtitle">All projects in your organization. Request to join a project.</p>
+        <div id="projectsGridContainer" class="pm-projects-grid" style="margin-top: 20px;">
+          <div style="grid-column: 1 / -1; text-align: center; padding: 24px; color: #6b7280;">Loading projects...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/public/js/pm-common.js"></script>
+  <script>
+    (function () {
+      var basePath = '/member';
+      loadPmCommon(basePath, 'projects');
+
+      var container = document.getElementById('projectsGridContainer');
+
+      function loadProjects() {
+        if (!container) return;
+        fetch(basePath + '/api/projects')
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var projects = data.projects || [];
+            var statusMap = data.requestStatusByProject || {};
+            container.innerHTML = '';
+            if (projects.length === 0) {
+              container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:#6b7280;">No projects in your organization yet.</div>';
+              return;
+            }
+            var memberInProject = data.memberInProject || {};
+            projects.forEach(function (p) {
+              var status = statusMap[p._id] || null;
+              var isJoined = status === 'Approved' || memberInProject[p._id];
+              var isPending = status === 'Pending';
+              var card = document.createElement('div');
+              card.className = 'member-project-card';
+              card.style.cursor = 'default';
+              var actionHtml = '';
+              if (isJoined) {
+                actionHtml = '<a href="/member/projects/' + p._id + '" class="btn-request-join" style="display:inline-block; text-align:center;">View Details</a>';
+              } else if (isPending) {
+                actionHtml = '<span class="badge-pending">Pending</span>';
+              } else {
+                actionHtml = '<button type="button" class="btn-request-join" data-project-id="' + p._id + '">Request to Join</button>';
+              }
+              card.innerHTML =
+                '<div class="member-project-card-name">' + (p.name || '') + '</div>' +
+                '<div class="member-project-card-desc">' + (p.description || '') + '</div>' +
+                '<div class="member-project-card-meta">' +
+                '<span class="member-project-card-status">' + (p.status || '') + '</span>' +
+                '<span class="member-project-card-priority">' + (p.priority || '') + '</span>' +
+                '</div>' +
+                '<div class="member-project-card-action">' + actionHtml + '</div>';
+              container.appendChild(card);
+
+              var btn = card.querySelector('.btn-request-join');
+              if (btn) {
+                btn.onclick = function (e) {
+                  e.preventDefault();
+                  var id = btn.getAttribute('data-project-id');
+                  if (!id) return;
+                  btn.disabled = true;
+                  fetch(basePath + '/api/projects/' + id + '/request-join', { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (result) {
+                      if (result.message) {
+                        alert(result.message);
+                        loadProjects();
+                      } else {
+                        alert(result.message || 'Request sent.');
+                        loadProjects();
+                      }
+                    })
+                    .catch(function () {
+                      btn.disabled = false;
+                      alert('Failed to send request.');
+                    });
+                };
+              }
+            });
+          })
+          .catch(function () {
+            container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:#dc2626;">Failed to load projects.</div>';
+          });
+      }
+
+      loadProjects();
+    })();
+  </script>
+</body>
+
+</html>

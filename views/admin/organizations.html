@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organizations</title>
+  <link rel="stylesheet" href="/public/css/admin-dashboard.css" />
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <button class="create-org-btn create-org-btn--sidebar" id="openCreateModalBtn">
+        + Create Organization
+      </button>
+
+      <nav class="admin-nav">
+        <a href="/admin/dashboard" class="admin-nav-item">
+          <span class="icon">D</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/admin/organization" class="admin-nav-item active">
+          <span class="icon">O</span>
+          <span>Organizations</span>
+        </a>
+        <div class="admin-nav-item">
+          <span class="icon">P</span>
+          <span>Project Manager Approval</span>
+        </div>
+        <div class="admin-nav-item">
+          <span class="icon">A</span>
+          <span>Approved Project Managers (5)</span>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-header-left"></div>
+        <div class="admin-header-right">
+          <button class="theme-toggle theme-toggle--icon" id="themeToggleBtn" type="button">
+            <span class="theme-icon" id="themeIconSun">☼</span>
+            <span class="theme-icon" id="themeIconMoon">☾</span>
+          </button>
+          <div class="avatar-wrapper">
+            <div class="admin-avatar" id="adminAvatar">A</div>
+            <div class="avatar-menu" id="avatarMenu">
+              <button class="avatar-menu-item" id="logoutMenuItem" type="button">
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="admin-content-card">
+        <h2 class="admin-section-title">Organizations</h2>
+        <p class="admin-section-subtitle">
+          Manage organizations and their company logos.
+        </p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Logo</th>
+                <th>Org Name</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Created Date</th>
+                <th style="text-align: right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="organizationsTableBody">
+              <!-- Filled by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="summary-row">
+          <div class="summary-item">
+            Organizations: <strong id="orgCount">0</strong>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="orgModalBackdrop" style="display: none">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Create Organization</h3>
+        <button class="modal-close" id="closeModalBtn">&times;</button>
+      </div>
+      <form id="orgForm" enctype="multipart/form-data">
+        <input type="hidden" id="orgId" name="id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="orgName">Name</label>
+            <input type="text" id="orgName" name="name" required placeholder="Enter organization name" />
+          </div>
+          <div class="form-group">
+            <label for="orgStatus">Status</label>
+            <select id="orgStatus" name="status">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="INACTIVE">INACTIVE</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="orgDescription">Description</label>
+          <textarea id="orgDescription" name="description" rows="3" placeholder="Short description"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="orgLogo">Company Logo</label>
+          <input type="file" id="orgLogo" name="logo" accept="image/*" />
+          <small class="help-text">Optional. Max 5MB. JPG/PNG/SVG.</small>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveOrgBtn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const tableBody = document.getElementById('organizationsTableBody');
+    const orgCountSpan = document.getElementById('orgCount');
+    const modalBackdrop = document.getElementById('orgModalBackdrop');
+    const openCreateModalBtn = document.getElementById('openCreateModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+    const orgForm = document.getElementById('orgForm');
+    const modalTitle = document.getElementById('modalTitle');
+    const saveOrgBtn = document.getElementById('saveOrgBtn');
+
+    // Shared header: avatar + logout + theme
+    async function loadCurrentUser() {
+      try {
+        const res = await fetch('/api/me');
+        if (!res.ok) return;
+        const data = await res.json();
+        const user = data.user || data;
+        if (!user || !user.email) return;
+        const avatarEl = document.getElementById('adminAvatar');
+        if (!avatarEl) return;
+        const initial = (user.email[0] || '?').toUpperCase();
+        avatarEl.textContent = initial;
+      } catch (e) {
+        console.error('Failed to load current user', e);
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        const res = await fetch('/logout', { method: 'POST' });
+        window.location.href = '/login';
+      } catch (e) {
+        console.error('Logout failed', e);
+        window.location.href = '/login';
+      }
+    }
+
+    const avatarEl = document.getElementById('adminAvatar');
+    const avatarMenu = document.getElementById('avatarMenu');
+    const logoutMenuItem = document.getElementById('logoutMenuItem');
+
+    if (avatarEl && avatarMenu) {
+      avatarEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = avatarMenu.classList.contains('open');
+        if (isOpen) {
+          avatarMenu.classList.remove('open');
+        } else {
+          avatarMenu.classList.add('open');
+        }
+      });
+    }
+
+    if (logoutMenuItem) {
+      logoutMenuItem.addEventListener('click', handleLogout);
+    }
+
+    document.addEventListener('click', () => {
+      if (avatarMenu) {
+        avatarMenu.classList.remove('open');
+      }
+    });
+
+    const body = document.body;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const sunIcon = document.getElementById('themeIconSun');
+    const moonIcon = document.getElementById('themeIconMoon');
+
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        body.classList.add('theme-dark');
+        body.classList.remove('theme-light');
+      } else {
+        body.classList.add('theme-light');
+        body.classList.remove('theme-dark');
+      }
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('admin-theme') || 'light';
+      applyTheme(saved);
+    }
+
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const isDark = body.classList.contains('theme-dark');
+        const next = isDark ? 'light' : 'dark';
+        applyTheme(next);
+        localStorage.setItem('admin-theme', next);
+      });
+    }
+
+    initTheme();
+    loadCurrentUser();
+
+    let editId = null;
+
+    function openModal(mode = 'create', org = null) {
+      modalBackdrop.style.display = 'flex';
+      if (mode === 'edit' && org) {
+        modalTitle.textContent = 'Edit Organization';
+        saveOrgBtn.textContent = 'Update';
+        editId = org._id;
+        document.getElementById('orgName').value = org.name || '';
+        document.getElementById('orgStatus').value = org.status || 'ACTIVE';
+        document.getElementById('orgDescription').value = org.description || '';
+      } else {
+        modalTitle.textContent = 'Create Organization';
+        saveOrgBtn.textContent = 'Save';
+        editId = null;
+        orgForm.reset();
+      }
+    }
+
+    function closeModal() {
+      modalBackdrop.style.display = 'none';
+      editId = null;
+      orgForm.reset();
+    }
+
+    openCreateModalBtn.addEventListener('click', () => openModal('create'));
+    closeModalBtn.addEventListener('click', closeModal);
+    cancelModalBtn.addEventListener('click', closeModal);
+
+    async function fetchOrganizations() {
+      try {
+        const res = await fetch('/api/organizations');
+        const data = await res.json();
+
+        tableBody.innerHTML = '';
+
+        if (Array.isArray(data) && data.length) {
+          data.forEach((org) => {
+            const tr = document.createElement('tr');
+
+            const logoCell = document.createElement('td');
+            if (org.logoUrl) {
+              const img = document.createElement('img');
+              img.src = org.logoUrl;
+              img.alt = org.name;
+              img.className = 'org-logo-thumb';
+              logoCell.appendChild(img);
+            } else {
+              logoCell.innerHTML = '<span class="logo-placeholder">No Logo</span>';
+            }
+            tr.appendChild(logoCell);
+
+            const nameCell = document.createElement('td');
+            nameCell.textContent = org.name;
+            tr.appendChild(nameCell);
+
+            const descCell = document.createElement('td');
+            descCell.textContent = org.description || '-';
+            tr.appendChild(descCell);
+
+            const statusCell = document.createElement('td');
+            const statusSpan = document.createElement('span');
+            statusSpan.className =
+              'status-pill ' +
+              (org.status === 'ACTIVE' ? 'status-pill--active' : 'status-pill--inactive');
+            statusSpan.textContent = org.status === 'ACTIVE' ? 'Active' : 'Inactive';
+            statusCell.appendChild(statusSpan);
+            tr.appendChild(statusCell);
+
+            const createdCell = document.createElement('td');
+            const date = new Date(org.createdAt);
+            createdCell.textContent = isNaN(date.getTime())
+              ? '-'
+              : date.toLocaleDateString(undefined, {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+              });
+            tr.appendChild(createdCell);
+
+            const actionCell = document.createElement('td');
+            actionCell.style.textAlign = 'right';
+            const actionWrapper = document.createElement('div');
+            actionWrapper.className = 'action-buttons-wrapper';
+
+            const editBtn = document.createElement('button');
+            editBtn.textContent = '✎';
+            editBtn.title = 'Edit';
+            editBtn.className = 'square-icon-btn square-icon-btn--edit';
+            editBtn.addEventListener('click', () => openModal('edit', org));
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = '🗑';
+            deleteBtn.title = 'Delete';
+            deleteBtn.className = 'square-icon-btn square-icon-btn--delete';
+            deleteBtn.addEventListener('click', () => handleDelete(org._id));
+
+            actionWrapper.appendChild(editBtn);
+            actionWrapper.appendChild(deleteBtn);
+            actionCell.appendChild(actionWrapper);
+            tr.appendChild(actionCell);
+
+            tableBody.appendChild(tr);
+          });
+
+          orgCountSpan.textContent = data.length;
+        } else {
+          orgCountSpan.textContent = '0';
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 6;
+          td.style.textAlign = 'center';
+          td.textContent = 'No organizations found.';
+          tr.appendChild(td);
+          tableBody.appendChild(tr);
+        }
+      } catch (err) {
+        console.error('Failed to fetch organizations', err);
+      }
+    }
+
+    async function handleDelete(id) {
+      if (!confirm('Are you sure you want to delete this organization?')) return;
+      try {
+        const res = await fetch('/api/organizations/' + id, { method: 'DELETE' });
+        if (!res.ok) {
+          alert('Failed to delete organization.');
+          return;
+        }
+        fetchOrganizations();
+
+        // Nav toggle behavior for submenu
+        document.querySelectorAll('.nav-toggle').forEach((toggle) => {
+          toggle.addEventListener('click', () => {
+            const targetId = toggle.getAttribute('data-target');
+            const submenu = document.getElementById(targetId);
+            if (!submenu) return;
+            const isOpen = submenu.classList.contains('open');
+            if (isOpen) {
+              submenu.classList.remove('open');
+              toggle.classList.remove('open');
+            } else {
+              submenu.classList.add('open');
+              toggle.classList.add('open');
+            }
+          });
+        });
+      } catch (err) {
+        console.error(err);
+        alert('Failed to delete organization.');
+      }
+    }
+
+    orgForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(orgForm);
+      const method = editId ? 'PUT' : 'POST';
+      const url = editId ? '/api/organizations/' + editId : '/api/organizations';
+
+      try {
+        const res = await fetch(url, {
+          method,
+          body: formData,
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          if (data && Array.isArray(data.errors)) {
+            alert(data.errors.map((e) => e.msg).join('\\n'));
+          } else if (data && data.message) {
+            alert(data.message);
+          } else {
+            alert('Failed to save organization.');
+          }
+          return;
+        }
+
+        closeModal();
+        fetchOrganizations();
+      } catch (err) {
+        console.error(err);
+        alert('Failed to save organization.');
+      }
+    });
+
+    fetchOrganizations();
+  </script>
+</body>
+
+</html>

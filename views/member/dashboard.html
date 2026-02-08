@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Member Dashboard</title>
+  <link rel="stylesheet" href="/public/css/admin-dashboard.css" />
+  <link rel="stylesheet" href="/public/css/pm-common.css" />
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="org-dropdown-wrapper">
+        <button type="button" class="org-switcher" id="orgSwitcherBtn" aria-haspopup="true" aria-expanded="false">
+          <span class="org-switcher-photo-wrap" id="orgSwitcherPhotoWrap"><span
+              class="org-switcher-photo-placeholder">🏢</span></span>
+          <span class="org-switcher-name" id="orgSwitcherName">Select organization</span>
+          <span class="org-switcher-arrow" id="orgSwitcherArrow">▼</span>
+        </button>
+        <div class="org-dropdown-list" id="orgDropdownList" role="listbox"></div>
+      </div>
+      <nav class="admin-nav">
+        <a href="/member/dashboard" class="admin-nav-item active">
+          <span class="icon">D</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/member/projects" class="admin-nav-item">
+          <span class="icon">🔍</span>
+          <span>Browse Projects</span>
+        </a>
+        <div class="admin-nav-item nav-toggle" data-target="memberProjectsSubmenu">
+          <span class="icon">📁</span>
+          <span>My Projects</span>
+          <span class="chevron">▸</span>
+        </div>
+        <div id="memberProjectsSubmenu" class="admin-nav-submenu" aria-hidden="true"></div>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-header-left"></div>
+        <div class="admin-header-right">
+          <button class="theme-toggle theme-toggle--icon" id="themeToggleBtn" type="button">
+            <span class="theme-icon">☼</span>
+            <span class="theme-icon">☾</span>
+          </button>
+          <div class="avatar-wrapper">
+            <div class="admin-avatar" id="pmAvatar">M</div>
+            <div class="avatar-menu" id="avatarMenu">
+              <button class="avatar-menu-item" id="logoutMenuItem" type="button">Logout</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="admin-content-card">
+        <h2 class="admin-section-title">Dashboard</h2>
+        <p class="admin-section-subtitle">Overview of your activity.</p>
+        <div class="dashboard-stats-grid">
+          <div class="stat-box">
+            <div class="stat-box-icon" style="background: rgba(3, 94, 252, 0.1); color: rgb(3, 94, 252);">
+              <span style="font-size: 24px;">📁</span>
+            </div>
+            <div class="stat-box-content">
+              <div class="stat-box-label">Projects Joined</div>
+              <div class="stat-box-value" id="statProjectsJoined">0</div>
+            </div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+              <span style="font-size: 24px;">⏳</span>
+            </div>
+            <div class="stat-box-content">
+              <div class="stat-box-label">Pending Requests</div>
+              <div class="stat-box-value" id="statPendingRequests">0</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/public/js/pm-common.js"></script>
+  <script>
+    (function () {
+      var basePath = '/member';
+      loadPmCommon(basePath, 'dashboard');
+
+      fetch(basePath + '/api/dashboard-stats')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var el = function (id) { return document.getElementById(id); };
+          if (el('statProjectsJoined')) el('statProjectsJoined').textContent = data.projectsJoined != null ? data.projectsJoined : '0';
+          if (el('statPendingRequests')) el('statPendingRequests').textContent = data.pendingRequests != null ? data.pendingRequests : '0';
+        })
+        .catch(function () { });
+    })();
+  </script>
+</body>
+
+</html>

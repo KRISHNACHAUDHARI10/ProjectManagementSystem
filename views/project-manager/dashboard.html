@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Manager Dashboard</title>
+  <link rel="stylesheet" href="/public/css/admin-dashboard.css" />
+  <link rel="stylesheet" href="/public/css/pm-common.css" />
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="org-dropdown-wrapper">
+        <button type="button" class="org-switcher" id="orgSwitcherBtn" aria-haspopup="true" aria-expanded="false">
+          <span class="org-switcher-photo-wrap" id="orgSwitcherPhotoWrap"><span
+              class="org-switcher-photo-placeholder">🏢</span></span>
+          <span class="org-switcher-name" id="orgSwitcherName">Select organization</span>
+          <span class="org-switcher-arrow" id="orgSwitcherArrow">▼</span>
+        </button>
+        <div class="org-dropdown-list" id="orgDropdownList" role="listbox"></div>
+      </div>
+
+      <nav class="admin-nav">
+        <a href="/project-manager/dashboard" class="admin-nav-item active">
+          <span class="icon">🏠</span>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="/project-manager/pending-requests" class="admin-nav-item">
+          <span class="icon">⏳</span>
+          <span>Pending Requests</span>
+        </a>
+        <a href="/project-manager/team-members" class="admin-nav-item">
+          <span class="icon">👥</span>
+          <span>Team Members</span>
+        </a>
+        <a href="/project-manager/meeting-minutes" class="admin-nav-item">
+          <span class="icon">📄</span>
+          <span>Meeting Minutes</span>
+        </a>
+
+        <div class="admin-nav-item nav-toggle" data-target="pmProjectsSubmenu">
+          <span class="icon">📁</span>
+          <span>Projects</span>
+          <span class="chevron">▸</span>
+        </div>
+        <div id="pmProjectsSubmenu" class="admin-nav-submenu" aria-hidden="true"></div>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-header-left"></div>
+        <div class="admin-header-right">
+          <button class="theme-toggle theme-toggle--icon" id="themeToggleBtn" type="button">
+            <span class="theme-icon" id="themeIconSun">☼</span>
+            <span class="theme-icon" id="themeIconMoon">☾</span>
+          </button>
+          <div class="avatar-wrapper">
+            <div class="admin-avatar" id="pmAvatar">P</div>
+            <div class="avatar-menu" id="avatarMenu">
+              <button class="avatar-menu-item" id="logoutMenuItem" type="button">Logout</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="admin-content-card">
+        <h2 class="admin-section-title">Dashboard</h2>
+        <p class="admin-section-subtitle">Overview of your projects and activity.</p>
+        <div class="dashboard-stats-grid">
+          <div class="stat-box">
+            <div class="stat-box-icon" style="background: rgba(3, 94, 252, 0.1); color: rgb(3, 94, 252);">
+              <span style="font-size: 24px;">📁</span>
+            </div>
+            <div class="stat-box-content">
+              <div class="stat-box-label">My Projects</div>
+              <div class="stat-box-value" id="statMyProjects">0</div>
+            </div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-icon" style="background: rgba(34, 197, 94, 0.1); color: #22c55e;">
+              <span style="font-size: 24px;">✓</span>
+            </div>
+            <div class="stat-box-content">
+              <div class="stat-box-label">Active</div>
+              <div class="stat-box-value" id="statActive">0</div>
+            </div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-icon" style="background: rgba(168, 85, 247, 0.1); color: #a855f7;">
+              <span style="font-size: 24px;">👥</span>
+            </div>
+            <div class="stat-box-content">
+              <div class="stat-box-label">Team Members</div>
+              <div class="stat-box-value" id="statTeamMembers">0</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/public/js/pm-common.js"></script>
+  <script>
+    (function () {
+      const basePath = '/project-manager';
+      loadPmCommon(basePath, 'dashboard');
+
+      async function loadDashboardStats() {
+        try {
+          const res = await fetch(basePath + '/api/dashboard-stats');
+          if (!res.ok) return;
+          const data = await res.json();
+          const el = id => document.getElementById(id);
+          if (el('statMyProjects')) el('statMyProjects').textContent = data.totalProjects != null ? data.totalProjects : '0';
+          if (el('statActive')) el('statActive').textContent = data.activeProjects != null ? data.activeProjects : '0';
+          if (el('statTeamMembers')) el('statTeamMembers').textContent = data.teamMembers != null ? data.teamMembers : '0';
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      loadDashboardStats();
+    })();
+  </script>
+</body>
+
+</html>

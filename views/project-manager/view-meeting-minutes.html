@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Minutes Archive | Project Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/public/css/admin-dashboard.css" />
+    <link rel="stylesheet" href="/public/css/pm-common.css" />
+    <style>
+        .archive-header {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(30, 64, 175, 0.2);
+        }
+
+        .archive-header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .archive-header p {
+            margin: 5px 0 0 0;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+        }
+
+        .archive-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .archive-table th {
+            background: #f8fafc;
+            padding: 15px 20px;
+            text-align: left;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .archive-table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #1e293b;
+        }
+
+        .archive-table tr:hover {
+            background-color: #f9fbff;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+
+        .btn-view {
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #dbeafe;
+        }
+
+        .btn-view:hover {
+            background: #dbeafe;
+        }
+
+        .btn-pdf {
+            background: white;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-pdf:hover {
+            background: #f1f5f9;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        @media print {
+
+            .admin-sidebar,
+            .admin-header,
+            .no-print {
+                display: none !important;
+            }
+
+            .admin-main {
+                margin-left: 0 !important;
+                padding: 0 !important;
+            }
+
+            .archive-header {
+                box-shadow: none;
+                border: 1px solid #e5e7eb;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="org-dropdown-wrapper">
+                <button type="button" class="org-switcher" id="orgSwitcherBtn">
+                    <span class="org-switcher-photo-wrap" id="orgSwitcherPhotoWrap"><span
+                            class="org-switcher-photo-placeholder">🏢</span></span>
+                    <span class="org-switcher-name" id="orgSwitcherName">Select organization</span>
+                    <span class="org-switcher-arrow" id="orgSwitcherArrow">▼</span>
+                </button>
+                <div class="org-dropdown-list" id="orgDropdownList" role="listbox"></div>
+            </div>
+
+            <nav class="admin-nav">
+                <a href="/project-manager/dashboard" class="admin-nav-item">
+                    <span class="icon">🏠</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/project-manager/pending-requests" class="admin-nav-item">
+                    <span class="icon">⏳</span>
+                    <span>Pending Requests</span>
+                </a>
+                <a href="/project-manager/team-members" class="admin-nav-item">
+                    <span class="icon">👥</span>
+                    <span>Team Members</span>
+                </a>
+                <a href="/project-manager/meeting-minutes" class="admin-nav-item active">
+                    <span class="icon">📄</span>
+                    <span>Meeting Minutes</span>
+                </a>
+
+                <div class="admin-nav-item nav-toggle" data-target="pmProjectsSubmenu">
+                    <span class="icon">📁</span>
+                    <span>Projects</span>
+                    <span class="chevron">▸</span>
+                </div>
+                <div id="pmProjectsSubmenu" class="admin-nav-submenu" aria-hidden="true"></div>
+            </nav>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header no-print">
+                <div class="admin-header-left"></div>
+                <div class="admin-header-right">
+                    <button class="theme-toggle theme-toggle--icon" id="themeToggleBtn" type="button">
+                        <span class="theme-icon" id="themeIconSun">☼</span>
+                        <span class="theme-icon" id="themeIconMoon">☾</span>
+                    </button>
+                    <div class="avatar-wrapper">
+                        <div class="admin-avatar" id="pmAvatar">P</div>
+                        <div class="avatar-menu" id="avatarMenu">
+                            <button class="avatar-menu-item" id="logoutMenuItem" type="button">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="archive-header">
+                <h1>📄 Meeting Minutes Archive</h1>
+                <p>View and export all recorded meeting minutes across your projects</p>
+            </div>
+
+            <div class="table-container">
+                <table class="archive-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Meeting Name</th>
+                            <th>Moderator</th>
+                            <th>Action Items</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="minutesArchiveBody">
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: #64748b;">Loading meeting
+                                minutes...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="/public/js/pm-common.js"></script>
+    <script>
+        (function () {
+            const basePath = '/project-manager';
+            loadPmCommon(basePath, 'meeting-minutes');
+
+            function formatDate(dateStr) {
+                if (!dateStr) return '—';
+                const date = new Date(dateStr);
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            }
+
+            async function loadAllMinutes() {
+                try {
+                    const res = await fetch(basePath + '/api/all-meeting-minutes');
+                    if (!res.ok) throw new Error('Failed to fetch minutes');
+                    const data = await res.json();
+
+                    const tbody = document.getElementById('minutesArchiveBody');
+                    if (!data.success || !data.minutes || data.minutes.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px; color: #64748b;">No meeting minutes found.</td></tr>';
+                        return;
+                    }
+
+                    let html = '';
+                    data.minutes.forEach(min => {
+                        const agenda = min.meetingAgenda || {};
+                        const actionCount = min.actionItems ? min.actionItems.length : 0;
+
+                        html += `
+                            <tr>
+                                <td>${formatDate(min.date)}</td>
+                                <td style="font-weight: 500;">${agenda.title || 'Untitled Meeting'}</td>
+                                <td>${agenda.moderator || '—'}</td>
+                                <td>${actionCount} items</td>
+                                <td style="display: flex; gap: 8px;">
+                                    <a href="${basePath}/minutes/${min._id}" class="action-btn btn-view">View Details</a>
+                                    <button onclick="exportToPDF('${min._id}')" class="action-btn btn-pdf">📄 Export PDF</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    tbody.innerHTML = html;
+                } catch (err) {
+                    console.error('Error fetching archive:', err);
+                    document.getElementById('minutesArchiveBody').innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px; color: #ef4444;">Error loading meeting minutes.</td></tr>';
+                }
+            }
+
+            window.exportToPDF = function (minutesId) {
+                // Redirect to detail page with print=true
+                window.open(`${basePath}/minutes/${minutesId}?print=true`, '_blank');
+            };
+
+            loadAllMinutes();
+        })();
+    </script>
+</body>
+
+</html>

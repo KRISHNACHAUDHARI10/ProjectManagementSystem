@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="/public/css/admin-dashboard.css" />
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <button id="openCreateModalBtnDashboard" class="create-org-btn create-org-btn--sidebar">+ Create
+        Organization</button>
+
+      <nav class="admin-nav">
+        <a href="#" class="admin-nav-item active" data-section="dashboard">
+          <span class="icon">D</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" class="admin-nav-item" data-section="organizations">
+          <span class="icon">O</span>
+          <span>Organizations</span>
+        </a>
+        <a href="#" class="admin-nav-item" data-section="pending-approvals">
+          <span class="icon">P</span>
+          <span>Approvals</span>
+        </a>
+        <a href="#" class="admin-nav-item" data-section="approved-users">
+          <span class="icon">A</span>
+          <span>Approved Users</span>
+        </a>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-header-left"></div>
+        <div class="admin-header-right">
+          <button class="theme-toggle theme-toggle--icon" id="themeToggleBtn" type="button">
+            <span class="theme-icon" id="themeIconSun">☼</span>
+            <span class="theme-icon" id="themeIconMoon">☾</span>
+          </button>
+          <div class="avatar-wrapper">
+            <div class="admin-avatar" id="adminAvatar">A</div>
+            <div class="avatar-menu" id="avatarMenu">
+              <button class="avatar-menu-item" id="logoutMenuItem" type="button">
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="admin-content-card section-content" id="dashboard-section">
+        <h2 class="admin-section-title">Dashboard</h2>
+        <p class="admin-section-subtitle">
+          Overview of the system statistics.
+        </p>
+
+        <div class="dashboard-stats-grid">
+          <div class="stat-box">
+            <div class="stat-box-icon" style="background: rgba(3, 94, 252, 0.1); color: rgb(3, 94, 252);">
+              <span style="font-size: 24px;">🏢</span>
+            </div>
+            <div class="stat-box-content">
+              <div class="stat-box-label">Total Organizations</div>
+              <div class="stat-box-value" id="statTotalOrganizations">0</div>
+            </div>
+          </div>
+
+          <div class="stat-box">
+            <div class="stat-box-icon" style="background: rgba(34, 197, 94, 0.1); color: #22c55e;">
+              <span style="font-size: 24px;">👔</span>
+            </div>
+            <div class="stat-box-content">
+              <div class="stat-box-label">Total Project Managers</div>
+              <div class="stat-box-value" id="statTotalProjectManagers">0</div>
+            </div>
+          </div>
+
+          <div class="stat-box">
+            <div class="stat-box-icon" style="background: rgba(168, 85, 247, 0.1); color: #a855f7;">
+              <span style="font-size: 24px;">👥</span>
+            </div>
+            <div class="stat-box-content">
+              <div class="stat-box-label">Total Members</div>
+              <div class="stat-box-value" id="statTotalMembers">0</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-content-card section-content" id="organizations-section" style="display: none;">
+        <h2 class="admin-section-title">Organizations</h2>
+        <p class="admin-section-subtitle">
+          List of organizations in the system.
+        </p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Logo</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="organizationsTableBody">
+              <tr>
+                <td colspan="6" style="text-align:center; font-size: 14px; color: #6b7280;">
+                  Loading organizations...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="summary-row">
+          <div class="summary-item">
+            Organizations: <strong id="orgCount">0</strong>
+          </div>
+          <div class="summary-item pill-muted">
+            Pending Project Managers: <strong id="pendingPmCount2">0</strong>
+          </div>
+          <div class="summary-item pill-muted">
+            Pending Members: <strong id="pendingMemberCount2">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-content-card section-content" id="pending-approvals-section" style="display: none;">
+        <h2 class="admin-section-title">Pending Approvals</h2>
+        <p class="admin-section-subtitle">
+          Approve project managers and members so they can login.
+        </p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Organization</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="pendingUsersBody">
+              <tr>
+                <td colspan="5" style="text-align:center; font-size: 14px; color: #6b7280;">
+                  No pending requests.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-content-card section-content" id="approved-users-section" style="display: none;">
+        <h2 class="admin-section-title">Approved Users</h2>
+        <p class="admin-section-subtitle">
+          These users can login.
+        </p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Organization</th>
+                <th>Approved</th>
+              </tr>
+            </thead>
+            <tbody id="approvedUsersBody">
+              <tr>
+                <td colspan="5" style="text-align:center; font-size: 14px; color: #6b7280;">
+                  No approved users yet.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-content-card section-content" id="projects-tasks-section" style="display:none;">
+        <h2 class="admin-section-title">Project Tasks</h2>
+        <p class="admin-section-subtitle">Manage tasks for projects.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Project</th>
+                <th>Assignee</th>
+                <th>Status</th>
+                <th>Due</th>
+              </tr>
+            </thead>
+            <tbody id="tasksTableBody">
+              <tr>
+                <td colspan="5" style="text-align:center; color:#6b7280">No tasks yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-content-card section-content" id="projects-meetings-section" style="display:none;">
+        <h2 class="admin-section-title">Project Meetings</h2>
+        <p class="admin-section-subtitle">Scheduled meetings and notes.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Meeting</th>
+                <th>Project</th>
+                <th>Date</th>
+                <th>Organizer</th>
+              </tr>
+            </thead>
+            <tbody id="meetingsTableBody">
+              <tr>
+                <td colspan="4" style="text-align:center; color:#6b7280">No meetings scheduled.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal for Create Organization -->
+  <div class="modal-backdrop" id="orgModalBackdrop" style="display: none">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Create Organization</h3>
+        <button class="modal-close" id="closeModalBtn">&times;</button>
+      </div>
+      <form id="orgForm" enctype="multipart/form-data">
+        <input type="hidden" id="orgId" name="id" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="orgName">Name</label>
+            <input type="text" id="orgName" name="name" required placeholder="Enter organization name" />
+          </div>
+          <div class="form-group">
+            <label for="orgStatus">Status</label>
+            <select id="orgStatus" name="status">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="INACTIVE">INACTIVE</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="orgDescription">Description</label>
+          <textarea
+            id="orgDescription"
+            name="description"
+            rows="3"
+            placeholder="Short description"
+          ></textarea>
+        </div>
+        <div class="form-group">
+          <label for="orgLogo">Company Logo</label>
+          <input type="file" id="orgLogo" name="logo" accept="image/*" />
+          <small class="help-text">Optional. Max 5MB. JPG/PNG/SVG.</small>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveOrgBtn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Read user from session via a small endpoint (could be expanded later)
+    async function loadCurrentUser() {
+      try {
+        const res = await fetch('/api/me');
+        if (!res.ok) return;
+        const data = await res.json();
+        const user = data.user || data;
+        if (!user || !user.email) return;
+        const avatarEl = document.getElementById('adminAvatar');
+        if (!avatarEl) return;
+        const initial = (user.email[0] || '?').toUpperCase();
+        avatarEl.textContent = initial;
+      } catch (e) {
+        console.error('Failed to load current user', e);
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        const res = await fetch('/logout', { method: 'POST' });
+        // On any response, go to login
+        window.location.href = '/login';
+      } catch (e) {
+        console.error('Logout failed', e);
+        window.location.href = '/login';
+      }
+    }
+
+    // Avatar dropdown for logout
+    const avatarEl = document.getElementById('adminAvatar');
+    const avatarMenu = document.getElementById('avatarMenu');
+    const logoutMenuItem = document.getElementById('logoutMenuItem');
+
+    if (avatarEl && avatarMenu) {
+      avatarEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = avatarMenu.classList.contains('open');
+        if (isOpen) {
+          avatarMenu.classList.remove('open');
+        } else {
+          avatarMenu.classList.add('open');
+        }
+      });
+    }
+
+    if (logoutMenuItem) {
+      logoutMenuItem.addEventListener('click', handleLogout);
+    }
+
+    // Close avatar menu on outside click
+    document.addEventListener('click', () => {
+      if (avatarMenu) {
+        avatarMenu.classList.remove('open');
+      }
+    });
+
+    // Theme toggle with localStorage
+    const body = document.body;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const sunIcon = document.getElementById('themeIconSun');
+    const moonIcon = document.getElementById('themeIconMoon');
+
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        body.classList.add('theme-dark');
+        body.classList.remove('theme-light');
+      } else {
+        body.classList.add('theme-light');
+        body.classList.remove('theme-dark');
+      }
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('admin-theme') || 'light';
+      applyTheme(saved);
+    }
+
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const isDark = body.classList.contains('theme-dark');
+        const next = isDark ? 'light' : 'dark';
+        applyTheme(next);
+        localStorage.setItem('admin-theme', next);
+      });
+    }
+
+    async function loadPendingUsers() {
+      const pendingBody = document.getElementById('pendingUsersBody');
+      const pmCountEl = document.getElementById('pendingPmCount');
+      const memberCountEl = document.getElementById('pendingMemberCount');
+
+      if (!pendingBody) return;
+
+      try {
+        const res = await fetch('/admin/api/pending-users');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        const projectManagers = data.projectManagers || [];
+        const members = data.members || [];
+
+        const all = [...projectManagers, ...members];
+
+        if (pmCountEl) pmCountEl.textContent = projectManagers.length;
+        if (memberCountEl) memberCountEl.textContent = members.length;
+        // Also update counts in organizations section if it exists
+        const pmCountEl2 = document.getElementById('pendingPmCount2');
+        const memberCountEl2 = document.getElementById('pendingMemberCount2');
+        if (pmCountEl2) pmCountEl2.textContent = projectManagers.length;
+        if (memberCountEl2) memberCountEl2.textContent = members.length;
+
+        if (!all.length) {
+          pendingBody.innerHTML = `
+            <tr>
+              <td colspan="5" style="text-align:center; font-size: 14px; color: #6b7280;">
+                No pending requests.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        pendingBody.innerHTML = '';
+
+        all.forEach((user) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td>${user.role === 'project_manager' ? 'Project Manager' : 'Member'}</td>
+            <td>${user.organization || '-'}</td>
+            <td>
+              <button
+                type="button"
+                data-user-id="${user._id}"
+                class="approve-btn"
+                style="padding: 6px 10px; border-radius: 999px; border: none; background: #16a34a; color: #fff; font-size: 12px; cursor: pointer;"
+              >
+                Approve
+              </button>
+              <button
+                type="button"
+                data-user-id="${user._id}"
+                class="deny-btn"
+                style="padding: 6px 10px; border-radius: 999px; border: none; background: #dc2626; color: #fff; font-size: 12px; cursor: pointer; margin-left: 8px;"
+              >
+                Deny
+              </button>
+            </td>
+          `;
+          pendingBody.appendChild(tr);
+        });
+
+        // Attach click handlers
+        pendingBody.querySelectorAll('button.approve-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const userId = btn.getAttribute('data-user-id');
+            if (!userId) return;
+            btn.disabled = true;
+            try {
+              const approveRes = await fetch(`/admin/api/users/${userId}/approve`, {
+                method: 'POST',
+              });
+              if (approveRes.ok) {
+                await loadPendingUsers();
+                await loadApprovedUsers();
+              } else {
+                btn.disabled = false;
+              }
+            } catch (e) {
+              console.error('Failed to approve user', e);
+              btn.disabled = false;
+            }
+          });
+        });
+
+        pendingBody.querySelectorAll('button.deny-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const userId = btn.getAttribute('data-user-id');
+            if (!userId) return;
+            btn.disabled = true;
+            try {
+              const denyRes = await fetch(`/admin/api/users/${userId}/deny`, {
+                method: 'POST',
+              });
+              if (denyRes.ok) {
+                await loadPendingUsers();
+              } else {
+                btn.disabled = false;
+              }
+            } catch (e) {
+              console.error('Failed to deny user', e);
+              btn.disabled = false;
+            }
+          });
+        });
+      } catch (e) {
+        console.error('Failed to load pending users', e);
+      }
+    }
+
+    async function loadApprovedUsers() {
+      const approvedBody = document.getElementById('approvedUsersBody');
+      if (!approvedBody) return;
+
+      try {
+        const res = await fetch('/admin/api/approved-users');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        const projectManagers = data.projectManagers || [];
+        const members = data.members || [];
+        const all = [...projectManagers, ...members];
+
+        if (!all.length) {
+          approvedBody.innerHTML = `
+            <tr>
+              <td colspan="5" style="text-align:center; font-size: 14px; color: #6b7280;">
+                No approved users yet.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        approvedBody.innerHTML = '';
+        all.forEach((user) => {
+          const tr = document.createElement('tr');
+          const createdAt = user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-';
+          tr.innerHTML = `
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td>${user.role === 'project_manager' ? 'Project Manager' : 'Member'}</td>
+            <td>${user.organization || '-'}</td>
+            <td>${createdAt}</td>
+          `;
+          approvedBody.appendChild(tr);
+        });
+      } catch (e) {
+        console.error('Failed to load approved users', e);
+      }
+    }
+
+    // Navigation handling - show/hide sections dynamically
+    function showSection(sectionId) {
+      // Hide all sections
+      document.querySelectorAll('.section-content').forEach((section) => {
+        section.style.display = 'none';
+      });
+
+      // Show selected section
+      // Dashboard and Organizations both show the same organizations section
+      if (sectionId === 'dashboard') {
+        const dashboardSection = document.getElementById('dashboard-section');
+        if (dashboardSection) {
+          dashboardSection.style.display = 'block';
+        }
+      } else if (sectionId === 'organizations') {
+        const orgSection = document.getElementById('organizations-section');
+        if (orgSection) {
+          orgSection.style.display = 'block';
+        }
+      } else {
+        const targetSection = document.getElementById(`${sectionId}-section`);
+        if (targetSection) {
+          targetSection.style.display = 'block';
+        }
+      }
+
+      // Update active nav item / subitem
+      document.querySelectorAll('.admin-nav-item, .admin-nav-subitem').forEach((item) => {
+        item.classList.remove('active');
+      });
+      const activeNav = document.querySelector(`[data-section="${sectionId}"]`);
+      if (activeNav) {
+        activeNav.classList.add('active');
+        // If a subitem was activated, open its parent submenu
+        const parent = activeNav.closest('.admin-nav-submenu');
+        if (parent) {
+          parent.classList.add('open');
+          const toggle = document.querySelector(`.nav-toggle[data-target="${parent.id}"]`);
+          if (toggle) toggle.classList.add('open');
+        }
+      }
+    }
+
+    // Attach click handlers to navigation items
+    document.querySelectorAll('.admin-nav-item[data-section]').forEach((navItem) => {
+      navItem.addEventListener('click', (e) => {
+        e.preventDefault();
+        const sectionId = navItem.getAttribute('data-section');
+        showSection(sectionId);
+      });
+    });
+
+    // Attach click handlers for nav toggle (expand/collapse)
+    document.querySelectorAll('.nav-toggle').forEach((toggle) => {
+      toggle.addEventListener('click', () => {
+        const targetId = toggle.getAttribute('data-target');
+        const submenu = document.getElementById(targetId);
+        if (!submenu) return;
+        const isOpen = submenu.classList.contains('open');
+        if (isOpen) {
+          submenu.classList.remove('open');
+          toggle.classList.remove('open');
+        } else {
+          submenu.classList.add('open');
+          toggle.classList.add('open');
+        }
+      });
+    });
+
+    // Attach click handlers to subitems
+    document.querySelectorAll('.admin-nav-subitem[data-section]').forEach((subItem) => {
+      subItem.addEventListener('click', (e) => {
+        e.preventDefault();
+        const sectionId = subItem.getAttribute('data-section');
+        showSection(sectionId);
+      });
+    });
+
+    // Show dashboard section by default
+    showSection('dashboard');
+
+    // Organization Modal Handling
+    const modalBackdrop = document.getElementById('orgModalBackdrop');
+    const openCreateModalBtnDashboard = document.getElementById('openCreateModalBtnDashboard');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+    const orgForm = document.getElementById('orgForm');
+    const modalTitle = document.getElementById('modalTitle');
+    const saveOrgBtn = document.getElementById('saveOrgBtn');
+
+    let editId = null;
+
+    function openOrgModal(mode = 'create', org = null) {
+      if (!modalBackdrop) return;
+      modalBackdrop.style.display = 'flex';
+      if (mode === 'edit' && org) {
+        modalTitle.textContent = 'Edit Organization';
+        saveOrgBtn.textContent = 'Update';
+        editId = org._id;
+        document.getElementById('orgName').value = org.name || '';
+        document.getElementById('orgStatus').value = org.status || 'ACTIVE';
+        document.getElementById('orgDescription').value = org.description || '';
+      } else {
+        modalTitle.textContent = 'Create Organization';
+        saveOrgBtn.textContent = 'Save';
+        editId = null;
+        if (orgForm) orgForm.reset();
+      }
+    }
+
+    function closeOrgModal() {
+      if (!modalBackdrop) return;
+      modalBackdrop.style.display = 'none';
+      editId = null;
+      if (orgForm) orgForm.reset();
+    }
+
+    if (openCreateModalBtnDashboard) {
+      openCreateModalBtnDashboard.addEventListener('click', () => openOrgModal('create'));
+    }
+
+    if (closeModalBtn) {
+      closeModalBtn.addEventListener('click', closeOrgModal);
+    }
+
+    if (cancelModalBtn) {
+      cancelModalBtn.addEventListener('click', closeOrgModal);
+    }
+
+    // Close modal on backdrop click
+    if (modalBackdrop) {
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) {
+          closeOrgModal();
+        }
+      });
+    }
+
+    // Handle form submission
+    if (orgForm) {
+      orgForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData(orgForm);
+        const method = editId ? 'PUT' : 'POST';
+        const url = editId ? '/api/organizations/' + editId : '/api/organizations';
+
+        try {
+          const res = await fetch(url, {
+            method,
+            body: formData,
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            if (data && Array.isArray(data.errors)) {
+              alert(data.errors.map((e) => e.msg).join('\n'));
+            } else if (data && data.message) {
+              alert(data.message);
+            } else {
+              alert('Failed to save organization.');
+            }
+            return;
+          }
+
+          closeOrgModal();
+          alert(data.message || 'Organization saved successfully!');
+          // Refresh organizations list
+          await fetchOrganizations();
+        } catch (err) {
+          console.error(err);
+          alert('Failed to save organization.');
+        }
+      });
+    }
+
+    // Fetch and display organizations dynamically (only for organizations section)
+    async function fetchOrganizations() {
+      const tableBody = document.getElementById('organizationsTableBody');
+      const orgCount = document.getElementById('orgCount');
+
+      try {
+        const res = await fetch('/api/organizations');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // Update organizations section table
+        if (tableBody) {
+          tableBody.innerHTML = '';
+          if (Array.isArray(data) && data.length) {
+            data.forEach((org) => {
+              const tr = createOrganizationRow(org);
+              tableBody.appendChild(tr);
+            });
+            if (orgCount) orgCount.textContent = data.length;
+          } else {
+            tableBody.innerHTML = `
+              <tr>
+                <td colspan="6" style="text-align:center; font-size: 14px; color: #6b7280;">
+                  No organizations found.
+                </td>
+              </tr>
+            `;
+            if (orgCount) orgCount.textContent = '0';
+          }
+        }
+      } catch (err) {
+        console.error('Failed to fetch organizations', err);
+        if (tableBody) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align:center; font-size: 14px; color: #dc2626;">
+                Failed to load organizations.
+              </td>
+            </tr>
+          `;
+        }
+      }
+    }
+
+    function createOrganizationRow(org) {
+      const tr = document.createElement('tr');
+
+      // Logo cell
+      const logoCell = document.createElement('td');
+      if (org.logoUrl) {
+        const img = document.createElement('img');
+        img.src = org.logoUrl;
+        img.alt = org.name;
+        img.className = 'org-logo-thumb';
+        img.style.width = '40px';
+        img.style.height = '40px';
+        img.style.objectFit = 'cover';
+        img.style.borderRadius = '6px';
+        logoCell.appendChild(img);
+      } else {
+        logoCell.innerHTML = '<span class="logo-placeholder" style="font-size: 12px; color: #9ca3af;">No Logo</span>';
+      }
+      tr.appendChild(logoCell);
+
+      // Name cell
+      const nameCell = document.createElement('td');
+      nameCell.textContent = org.name;
+      tr.appendChild(nameCell);
+
+      // Description cell
+      const descCell = document.createElement('td');
+      descCell.textContent = org.description || '-';
+      descCell.style.maxWidth = '200px';
+      descCell.style.overflow = 'hidden';
+      descCell.style.textOverflow = 'ellipsis';
+      descCell.style.whiteSpace = 'nowrap';
+      tr.appendChild(descCell);
+
+      // Status cell
+      const statusCell = document.createElement('td');
+      const statusSpan = document.createElement('span');
+      statusSpan.className =
+        'status-pill ' +
+        (org.status === 'ACTIVE' ? 'status-pill--active' : 'status-pill--inactive');
+      statusSpan.textContent = org.status === 'ACTIVE' ? 'Active' : 'Inactive';
+      statusCell.appendChild(statusSpan);
+      tr.appendChild(statusCell);
+
+      // Created date cell
+      const createdCell = document.createElement('td');
+      const date = new Date(org.createdAt);
+      createdCell.textContent = isNaN(date.getTime())
+        ? '-'
+        : date.toLocaleDateString(undefined, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+          });
+      tr.appendChild(createdCell);
+
+      // Actions cell
+      const actionCell = document.createElement('td');
+      actionCell.style.textAlign = 'right';
+      const actionWrapper = document.createElement('div');
+      actionWrapper.className = 'action-buttons-wrapper';
+
+      const editBtn = document.createElement('button');
+      editBtn.textContent = '✎';
+      editBtn.title = 'Edit';
+      editBtn.className = 'square-icon-btn square-icon-btn--edit';
+      editBtn.addEventListener('click', () => openOrgModal('edit', org));
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.textContent = '🗑';
+      deleteBtn.title = 'Delete';
+      deleteBtn.className = 'square-icon-btn square-icon-btn--delete';
+      deleteBtn.addEventListener('click', () => handleDeleteOrg(org._id));
+
+      actionWrapper.appendChild(editBtn);
+      actionWrapper.appendChild(deleteBtn);
+      actionCell.appendChild(actionWrapper);
+      tr.appendChild(actionCell);
+
+      return tr;
+    }
+
+    async function handleDeleteOrg(id) {
+      if (!confirm('Are you sure you want to delete this organization?')) return;
+      try {
+        const res = await fetch('/api/organizations/' + id, { method: 'DELETE' });
+        if (!res.ok) {
+          const data = await res.json();
+          alert(data.message || 'Failed to delete organization.');
+          return;
+        }
+        await fetchOrganizations();
+        alert('Organization deleted successfully!');
+      } catch (err) {
+        console.error(err);
+        alert('Failed to delete organization.');
+      }
+    }
+
+    // Load dashboard statistics
+    async function loadDashboardStats() {
+      try {
+        const res = await fetch('/admin/api/dashboard-stats');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        const totalOrgsEl = document.getElementById('statTotalOrganizations');
+        const totalPMsEl = document.getElementById('statTotalProjectManagers');
+        const totalMembersEl = document.getElementById('statTotalMembers');
+
+        if (totalOrgsEl) totalOrgsEl.textContent = data.totalOrganizations || 0;
+        if (totalPMsEl) totalPMsEl.textContent = data.totalProjectManagers || 0;
+        if (totalMembersEl) totalMembersEl.textContent = data.totalMembers || 0;
+      } catch (e) {
+        console.error('Failed to load dashboard stats', e);
+      }
+    }
+
+    initTheme();
+    loadCurrentUser();
+    loadPendingUsers();
+    loadApprovedUsers();
+    fetchOrganizations();
+    loadDashboardStats();
+  </script>
+</body>
+
+</html>

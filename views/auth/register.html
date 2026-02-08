@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link rel="stylesheet" href="../../public/css/register.css">
+</head>
+<body>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="register-container">
+        <div class="register-image"></div>
+        <div class="register-form-wrapper">
+            <h1 class="register-title">Create an Account</h1>
+            <p class="register-subtitle">Join the project management system</p>
+            <form class="register-form" action="/register" method="POST">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter your name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="role">Role</label>
+                    <select id="role" name="role" required>
+                        <option value="" disabled selected>Select a role</option>
+                        <option value="admin">Admin</option>
+                        <option value="member">Member</option>
+                        <option value="project_manager">Project Manager</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="organization">Organization</label>
+                    <select id="organization" name="organization" required>
+                        <option value="" disabled selected>Select organization</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="register-button">Register</button>
+            </form>
+            <p class="register-login-text">
+                Already have an account?
+                <a href="/login" class="register-login-link">Login</a>
+            </p>
+        </div>
+    </div>
+    <script>
+        const roleSelect = document.getElementById('role');
+        const orgSelect = document.getElementById('organization');
+        const form = document.querySelector('.register-form');
+        const toastContainer = document.getElementById('toastContainer');
+
+        async function loadOrganizations() {
+            if (!orgSelect) return;
+            try {
+                const res = await fetch('/api/organizations');
+                if (!res.ok) return;
+                const orgs = await res.json();
+
+                // Clear existing options except the first placeholder
+                orgSelect.innerHTML = '';
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.disabled = true;
+                placeholder.selected = true;
+                placeholder.textContent = 'Select organization';
+                orgSelect.appendChild(placeholder);
+
+                orgs
+                    .filter(org => org.status === 'ACTIVE')
+                    .forEach(org => {
+                        const opt = document.createElement('option');
+                        opt.value = org._id;
+                        opt.textContent = org.name;
+                        orgSelect.appendChild(opt);
+                    });
+            } catch (e) {
+                console.error('Failed to load organizations', e);
+            }
+        }
+
+        function handleRoleChange() {
+            if (!roleSelect || !orgSelect) return;
+
+            if (roleSelect.value === 'admin') {
+                orgSelect.value = '';
+                orgSelect.disabled = true;
+                orgSelect.classList.add('disabled-select');
+            } else {
+                orgSelect.disabled = false;
+                orgSelect.classList.remove('disabled-select');
+            }
+        }
+
+        function showToast(message, type = 'error') {
+            if (!toastContainer) return;
+            const toast = document.createElement('div');
+            toast.className = `toast toast--${type}`;
+            toast.innerHTML = `<span>${message}</span><span class="toast-close">&times;</span>`;
+
+            toast.querySelector('.toast-close').addEventListener('click', () => {
+                toastContainer.removeChild(toast);
+            });
+
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                if (toast.parentNode === toastContainer) {
+                    toastContainer.removeChild(toast);
+                }
+            }, 4000);
+        }
+
+        if (form) {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const formData = new FormData(form);
+                const payload = Object.fromEntries(formData.entries());
+
+                try {
+                    const res = await fetch('/register', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const data = await res.json();
+
+                    if (!res.ok) {
+                        if (data && Array.isArray(data.errors)) {
+                            data.errors.forEach(err => showToast(err.msg, 'error'));
+                        } else if (data && data.message) {
+                            showToast(data.message, 'error');
+                        } else {
+                            showToast('Registration failed.', 'error');
+                        }
+                        return;
+                    }
+
+                    // Success
+                    showToast(data.message || 'Registered successfully.', 'success');
+
+                    // Redirect only if backend provides a redirect URL (e.g. admin)
+                    if (data.redirect) {
+                        setTimeout(() => {
+                            window.location.href = data.redirect;
+                        }, 1500);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast('Something went wrong. Please try again.', 'error');
+                }
+            });
+        }
+
+        roleSelect.addEventListener('change', handleRoleChange);
+        // Set initial state on page load
+        handleRoleChange();
+        loadOrganizations();
+    </script>
+</body>
+</html>

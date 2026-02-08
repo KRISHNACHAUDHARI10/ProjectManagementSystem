@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>New Meeting Agenda</title>
+    <link rel="stylesheet" href="/public/css/admin-dashboard.css" />
+    <link rel="stylesheet" href="/public/css/pm-common.css" />
+    <style>
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            padding: 24px 28px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 15px rgba(30, 64, 175, 0.2);
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0 0 6px 0;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e5e7eb;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #1e40af;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: #1e3a8a;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: #ffffff;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .agenda-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .agenda-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .agenda-item-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .agenda-item-number {
+            width: 32px;
+            height: 32px;
+            background: #1e40af;
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .agenda-item-title {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .agenda-item-duration {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .btn-remove {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-remove:hover {
+            background: #fecaca;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 2px dashed #e2e8f0;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full-width {
+                grid-column: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="org-dropdown-wrapper">
+                <button type="button" class="org-switcher" id="orgSwitcherBtn">
+                    <span class="org-switcher-photo-wrap" id="orgSwitcherPhotoWrap"><span
+                            class="org-switcher-photo-placeholder">🏢</span></span>
+                    <span class="org-switcher-name" id="orgSwitcherName">Organization</span>
+                    <span class="org-switcher-arrow">▼</span>
+                </button>
+                <div class="org-dropdown-list" id="orgDropdownList"></div>
+            </div>
+            <nav class="admin-nav">
+                <a href="/project-manager/dashboard" class="admin-nav-item">
+                    <span class="icon">🏠</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/project-manager/pending-requests" class="admin-nav-item">
+                    <span class="icon">⏳</span>
+                    <span>Pending Requests</span>
+                </a>
+                <a href="/project-manager/team-members" class="admin-nav-item">
+                    <span class="icon">👥</span>
+                    <span>Team Members</span>
+                </a>
+                <a href="/project-manager/meeting-minutes" class="admin-nav-item">
+                    <span class="icon">📄</span>
+                    <span>Meeting Minutes</span>
+                </a>
+
+                <div class="admin-nav-item nav-toggle" data-target="pmProjectsSubmenu">
+                    <span class="icon">📁</span>
+                    <span>Projects</span>
+                    <span class="chevron">▸</span>
+                </div>
+                <div id="pmProjectsSubmenu" class="admin-nav-submenu" aria-hidden="true"></div>
+            </nav>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <div class="admin-header-left">
+                    <a href="javascript:history.back()"
+                        style="font-size: 14px; color: rgb(3, 94, 252); text-decoration: none;">←
+                        Back</a>
+                </div>
+                <div class="admin-header-right">
+                    <button class="theme-toggle theme-toggle--icon" id="themeToggleBtn" type="button">
+                        <span class="theme-icon">☼</span>
+                        <span class="theme-icon">☾</span>
+                    </button>
+                    <div class="avatar-wrapper">
+                        <div class="admin-avatar" id="pmAvatar">P</div>
+                        <div class="avatar-menu" id="avatarMenu">
+                            <button class="avatar-menu-item" id="logoutMenuItem" type="button">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="admin-content-card">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <h1>➕ Create New Meeting Agenda</h1>
+                    <p>Plan and structure your meeting before it happens</p>
+                </div>
+
+                <!-- Form Card -->
+                <div class="card">
+                    <form id="newMeetingForm">
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label>Meeting Title *</label>
+                                <input type="text" id="meetingTitle" placeholder="e.g., Sprint Planning Meeting"
+                                    required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Topic Area *</label>
+                                <select id="topicArea" required>
+                                    <option value="">Select topic area...</option>
+                                    <option value="Planning">Planning & Strategy</option>
+                                    <option value="Development">Development Review</option>
+                                    <option value="Stakeholder">Stakeholder Update</option>
+                                    <option value="Technical">Technical Discussion</option>
+                                    <option value="Budget">Budget Review</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Location *</label>
+                                <input type="text" id="location" placeholder="e.g., Conference Room A / Zoom" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Date *</label>
+                                <input type="date" id="meetingDate" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Time *</label>
+                                <input type="time" id="meetingTime" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Moderator *</label>
+                                <select id="moderator" required>
+                                    <option value="">Select moderator...</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Expected Duration</label>
+                                <input type="text" id="duration" placeholder="e.g., 60 minutes">
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label>Participants *</label>
+                                <input type="text" id="participants"
+                                    placeholder="Enter participant names (comma-separated)" required>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label>Short Agenda Description</label>
+                                <textarea id="agendaDescription"
+                                    placeholder="Brief overview of what will be discussed..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Agenda Items Section -->
+                        <div style="margin-top: 30px;">
+                            <h3 style="margin-bottom: 15px; font-size: 18px; font-weight: 600; color: #1e293b;">📋
+                                Agenda Items</h3>
+                            <div id="agendaItemsList" class="agenda-items-list">
+                                <div class="empty-state">
+                                    <p>No agenda items added yet. Add items below.</p>
+                                </div>
+                            </div>
+
+                            <div class="form-grid"
+                                style="margin-top: 20px; padding: 20px; background: #f8fafc; border-radius: 8px;">
+                                <div class="form-group">
+                                    <label>Item Title</label>
+                                    <input type="text" id="agendaItemTitle" placeholder="e.g., Project Status Review">
+                                </div>
+                                <div class="form-group">
+                                    <label>Duration (minutes)</label>
+                                    <input type="number" id="agendaItemDuration" placeholder="e.g., 15" min="1">
+                                </div>
+                                <div class="form-group full-width">
+                                    <button type="button" class="btn btn-success" id="addAgendaItemBtn">+ Add Agenda
+                                        Item</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons"
+                            style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+                            <button type="submit" class="btn btn-primary">💾 Save Meeting Agenda</button>
+                            <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/public/js/pm-common.js"></script>
+    <script>
+        (function () {
+            loadPmCommon('/project-manager', 'projects');
+
+            var path = window.location.pathname;
+            var match = path.match(/\/project-manager\/projects\/([a-f0-9]+)/i);
+            var projectId = match ? match[1] : null;
+
+            var agendaItems = [];
+
+            // Load team members for moderator dropdown
+            function loadModerators() {
+                if (!projectId) return;
+                fetch('/project-manager/api/projects/' + projectId)
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        var p = data.project;
+                        if (!p) return;
+
+                        var moderatorSelect = document.getElementById('moderator');
+                        moderatorSelect.innerHTML = '<option value="">Select moderator...</option>';
+
+                        var members = p.teamMembers || [];
+                        members.forEach(function (member) {
+                            var opt = document.createElement('option');
+                            opt.value = member.name || member.email;
+                            opt.textContent = (member.name || 'Unknown') + ' (' + (member.email || '') + ')';
+                            moderatorSelect.appendChild(opt);
+                        });
+
+                        // Add project lead as option
+                        if (p.projectLead) {
+                            var leadOpt = document.createElement('option');
+                            leadOpt.value = p.projectLead.name || p.projectLead.email;
+                            leadOpt.textContent = (p.projectLead.name || 'Unknown') + ' (' + (p.projectLead.email || '') + ') - Lead';
+                            moderatorSelect.appendChild(leadOpt);
+                        }
+                    });
+            }
+
+            // Render agenda items
+            function renderAgendaItems() {
+                var list = document.getElementById('agendaItemsList');
+                if (agendaItems.length === 0) {
+                    list.innerHTML = '<div class="empty-state"><p>No agenda items added yet. Add items below.</p></div>';
+                    return;
+                }
+
+                var html = '';
+                agendaItems.forEach(function (item, index) {
+                    html += '<div class="agenda-item">';
+                    html += '<div class="agenda-item-info">';
+                    html += '<span class="agenda-item-number">' + (index + 1) + '</span>';
+                    html += '<div>';
+                    html += '<div class="agenda-item-title">' + item.title + '</div>';
+                    html += '<div class="agenda-item-duration">⏱️ ' + item.duration + ' minutes</div>';
+                    html += '</div>';
+                    html += '</div>';
+                    html += '<button type="button" class="btn-remove" onclick="removeAgendaItem(' + index + ')">Remove</button>';
+                    html += '</div>';
+                });
+                list.innerHTML = html;
+            }
+
+            // Add agenda item
+            window.addAgendaItem = function () {
+                var title = document.getElementById('agendaItemTitle').value.trim();
+                var duration = document.getElementById('agendaItemDuration').value;
+
+                if (!title) {
+                    alert('Please enter an item title.');
+                    return;
+                }
+                if (!duration || duration < 1) {
+                    alert('Please enter a valid duration.');
+                    return;
+                }
+
+                agendaItems.push({ title: title, duration: parseInt(duration) });
+                document.getElementById('agendaItemTitle').value = '';
+                document.getElementById('agendaItemDuration').value = '';
+                renderAgendaItems();
+            };
+
+            // Remove agenda item
+            window.removeAgendaItem = function (index) {
+                agendaItems.splice(index, 1);
+                renderAgendaItems();
+            };
+
+            // Add agenda item button click
+            document.getElementById('addAgendaItemBtn').onclick = function () {
+                window.addAgendaItem();
+            };
+
+            // Cancel button
+            document.getElementById('cancelBtn').onclick = function () {
+                if (projectId) {
+                    window.location.href = '/project-manager/projects/' + projectId + '?tab=meetings';
+                } else {
+                    history.back();
+                }
+            };
+
+            // Form submit
+            document.getElementById('newMeetingForm').onsubmit = function (e) {
+                e.preventDefault();
+
+                var formData = {
+                    title: document.getElementById('meetingTitle').value,
+                    topicArea: document.getElementById('topicArea').value,
+                    location: document.getElementById('location').value,
+                    date: document.getElementById('meetingDate').value,
+                    time: document.getElementById('meetingTime').value,
+                    moderator: document.getElementById('moderator').value,
+                    duration: document.getElementById('duration').value,
+                    participants: document.getElementById('participants').value,
+                    description: document.getElementById('agendaDescription').value,
+                    agendaItems: agendaItems
+                };
+
+                if (!projectId) {
+                    alert('Project ID not found.');
+                    return;
+                }
+
+                var submitBtn = document.querySelector('button[type="submit"]');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Saving...';
+
+                fetch('/project-manager/api/projects/' + projectId + '/meetings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                })
+                    .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+                    .then(function (result) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '💾 Save Meeting Agenda';
+
+                        if (result.ok) {
+                            alert(result.data.message || 'Meeting agenda saved successfully!');
+                            window.location.href = '/project-manager/projects/' + projectId + '?tab=meetings';
+                        } else {
+                            alert(result.data.message || 'Failed to save meeting agenda.');
+                        }
+                    })
+                    .catch(function (err) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '💾 Save Meeting Agenda';
+                        console.error('Error:', err);
+                        alert('Failed to save meeting agenda.');
+                    });
+            };
+
+            loadModerators();
+        })();
+    </script>
+</body>
+
+</html>

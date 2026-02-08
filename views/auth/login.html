@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="../../public/css/login.css">
+</head>
+
+<body>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="auth-container">
+        <div class="auth-image"></div>
+        <div class="auth-form-wrapper">
+            <h1 class="auth-title">Welcome Back</h1>
+            <p class="auth-subtitle">Login to manage your projects</p>
+
+            <form class="auth-form">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="auth-button">Login</button>
+            </form>
+
+            <p class="auth-switch-text">
+                Don't have an account?
+                <a href="/register" class="auth-switch-link">Register</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.querySelector('.auth-form');
+        const toastContainer = document.getElementById('toastContainer');
+
+        function showToast(message, type = 'error') {
+            if (!toastContainer) return;
+            const toast = document.createElement('div');
+            toast.className = `toast toast--${type}`;
+            toast.innerHTML = `<span>${message}</span><span class="toast-close">&times;</span>`;
+
+            toast.querySelector('.toast-close').addEventListener('click', () => {
+                toastContainer.removeChild(toast);
+            });
+
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                if (toast.parentNode === toastContainer) {
+                    toastContainer.removeChild(toast);
+                }
+            }, 4000);
+        }
+
+        if (loginForm) {
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const formData = new FormData(loginForm);
+                const payload = Object.fromEntries(formData.entries());
+
+                try {
+                    const res = await fetch('/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const data = await res.json();
+
+                    if (!res.ok) {
+                        if (data && Array.isArray(data.errors)) {
+                            data.errors.forEach(err => showToast(err.msg, 'error'));
+                        } else if (data && data.message) {
+                            showToast(data.message, 'error');
+                        } else {
+                            showToast('Login failed.', 'error');
+                        }
+                        return;
+                    }
+
+                    showToast(data.message || 'Login successful.', 'success');
+
+                    // Only redirect if backend provides a redirect URL (e.g. admin dashboard)
+                    if (data.redirect) {
+                        const redirectUrl = data.redirect;
+                        setTimeout(() => {
+                            window.location.href = redirectUrl;
+                        }, 1000);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast('Something went wrong. Please try again.', 'error');
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

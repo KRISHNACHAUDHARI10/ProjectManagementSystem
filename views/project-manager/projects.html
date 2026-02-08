@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects</title>
+  <link rel="stylesheet" href="/public/css/admin-dashboard.css" />
+  <link rel="stylesheet" href="/public/css/pm-common.css" />
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="org-dropdown-wrapper">
+        <button type="button" class="org-switcher" id="orgSwitcherBtn" aria-haspopup="true" aria-expanded="false">
+          <span class="org-switcher-photo-wrap" id="orgSwitcherPhotoWrap"><span
+              class="org-switcher-photo-placeholder">🏢</span></span>
+          <span class="org-switcher-name" id="orgSwitcherName">Select organization</span>
+          <span class="org-switcher-arrow" id="orgSwitcherArrow">▼</span>
+        </button>
+        <div class="org-dropdown-list" id="orgDropdownList" role="listbox"></div>
+      </div>
+      <nav class="admin-nav">
+        <a href="/project-manager/dashboard" class="admin-nav-item">
+          <span class="icon">🏠</span>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="/project-manager/pending-requests" class="admin-nav-item">
+          <span class="icon">⏳</span>
+          <span>Pending Requests</span>
+        </a>
+        <a href="/project-manager/team-members" class="admin-nav-item">
+          <span class="icon">👥</span>
+          <span>Team Members</span>
+        </a>
+        <a href="/project-manager/meeting-minutes" class="admin-nav-item">
+          <span class="icon">📄</span>
+          <span>Meeting Minutes</span>
+        </a>
+
+        <div class="admin-nav-item nav-toggle" data-target="pmProjectsSubmenu">
+          <span class="icon">📁</span>
+          <span>Projects</span>
+          <span class="chevron">▸</span>
+        </div>
+        <div id="pmProjectsSubmenu" class="admin-nav-submenu" aria-hidden="true"></div>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-header-left"></div>
+        <div class="admin-header-right">
+          <button class="theme-toggle theme-toggle--icon" id="themeToggleBtn" type="button">
+            <span class="theme-icon" id="themeIconSun">☼</span>
+            <span class="theme-icon" id="themeIconMoon">☾</span>
+          </button>
+          <div class="avatar-wrapper">
+            <div class="admin-avatar" id="pmAvatar">P</div>
+            <div class="avatar-menu" id="avatarMenu">
+              <button class="avatar-menu-item" id="logoutMenuItem" type="button">Logout</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="admin-content-card">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2 class="admin-section-title">Projects</h2>
+            <p class="admin-section-subtitle">Create and open projects.</p>
+          </div>
+          <button type="button" class="create-org-btn create-org-btn--sidebar" id="openNewProjectModalBtn"
+            style="width: auto;">+ Create Project</button>
+        </div>
+        <div id="projectsGridContainer" class="pm-projects-grid" style="margin-top: 20px;">
+          <div style="grid-column: 1 / -1; text-align: center; padding: 24px; color: #6b7280;">Loading projects...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create New Project Modal -->
+  <div class="modal-backdrop" id="newProjectModalBackdrop" style="display: none;">
+    <div class="modal" style="max-width: 560px;">
+      <div class="modal-header">
+        <h3>Create New Project</h3>
+        <button type="button" class="modal-close" id="closeNewProjectModalBtn">&times;</button>
+      </div>
+      <form id="newProjectForm">
+        <div class="form-group">
+          <label>In workspace</label>
+          <div id="newProjectWorkspaceName"
+            style="padding: 10px 12px; background: #f3f4f6; border-radius: 8px; font-size: 14px; color: #374151;">—
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="newProjectName">Project Name</label>
+          <input type="text" id="newProjectName" name="name" required placeholder="Enter project name" />
+        </div>
+        <div class="form-group">
+          <label for="newProjectDescription">Description</label>
+          <textarea id="newProjectDescription" name="description" rows="3"
+            placeholder="Describe your project"></textarea>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-group">
+            <label for="newProjectStatus">Status</label>
+            <select id="newProjectStatus" name="status">
+              <option value="Planning">Planning</option>
+              <option value="Active">Active</option>
+              <option value="Completed">Completed</option>
+              <option value="On Hold">On Hold</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newProjectPriority">Priority</label>
+            <select id="newProjectPriority" name="priority">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-group">
+            <label for="newProjectStartDate">Start Date</label>
+            <input type="date" id="newProjectStartDate" name="startDate" />
+          </div>
+          <div class="form-group">
+            <label for="newProjectEndDate">End Date</label>
+            <input type="date" id="newProjectEndDate" name="endDate" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="newProjectLead">Project Lead</label>
+          <select id="newProjectLead" name="projectLead">
+            <option value="">No lead</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="newProjectTeamMembers">Team Members</label>
+          <select id="newProjectTeamMembers" name="teamMembers" multiple size="5" style="min-height: 120px;">
+          </select>
+          <small class="help-text">Hold Ctrl/Cmd to select multiple team members.</small>
+        </div>
+        <input type="hidden" id="newProjectOrganization" name="organization" value="" />
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelNewProjectBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="createProjectBtn">Create Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/public/js/pm-common.js"></script>
+  <script>
+    (function () {
+      var basePath = '/project-manager';
+      loadPmCommon(basePath, 'projects');
+
+      var container = document.getElementById('projectsGridContainer');
+
+      function loadProjectsGrid() {
+        if (!container) return;
+        fetch(basePath + '/api/projects')
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var list = data.projects || [];
+            container.innerHTML = '';
+            if (list.length === 0) {
+              container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:#6b7280;">No projects yet. Click Create Project to add one.</div>';
+              return;
+            }
+            list.forEach(function (p) {
+              var a = document.createElement('a');
+              a.href = basePath + '/projects/' + p._id;
+              a.className = 'pm-project-card';
+              a.innerHTML =
+                '<div class="pm-project-card-name">' + (p.name || '') + '</div>' +
+                '<div class="pm-project-card-desc">' + (p.description || '') + '</div>' +
+                '<div class="pm-project-card-meta">' +
+                '<span class="pm-project-card-status">' + (p.status || '') + '</span>' +
+                '<span class="pm-project-card-priority">' + (p.priority || '') + '</span>' +
+                '</div>';
+              container.appendChild(a);
+            });
+          })
+          .catch(function () {
+            container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:#dc2626;">Failed to load projects.</div>';
+          });
+      }
+
+      function openNewProjectModal() {
+        var org = window.getCurrentSelectedOrg && window.getCurrentSelectedOrg();
+        if (!org) {
+          alert('Please select an organization first.');
+          return;
+        }
+        document.getElementById('newProjectWorkspaceName').textContent = org.name;
+        document.getElementById('newProjectOrganization').value = org._id;
+        document.getElementById('newProjectName').value = '';
+        document.getElementById('newProjectDescription').value = '';
+        document.getElementById('newProjectStatus').value = 'Planning';
+        document.getElementById('newProjectPriority').value = 'Medium';
+        document.getElementById('newProjectStartDate').value = '';
+        document.getElementById('newProjectEndDate').value = '';
+        fillProjectLead();
+        fillTeamMembers(org._id);
+        document.getElementById('newProjectModalBackdrop').style.display = 'flex';
+      }
+
+      function closeNewProjectModal() {
+        document.getElementById('newProjectModalBackdrop').style.display = 'none';
+      }
+
+      function fillProjectLead() {
+        var select = document.getElementById('newProjectLead');
+        select.innerHTML = '<option value="">No lead</option>';
+        fetch('/api/me').then(function (r) { return r.json(); }).then(function (data) {
+          var user = data.user || data;
+          if (user && user.id) {
+            var opt = document.createElement('option');
+            opt.value = user.id;
+            opt.textContent = (user.name || user.email || 'Me') + ' (' + (user.email || '') + ')';
+            opt.selected = true;
+            select.appendChild(opt);
+          }
+        });
+      }
+
+      function fillTeamMembers(orgId) {
+        var select = document.getElementById('newProjectTeamMembers');
+        select.innerHTML = '';
+        if (!orgId) return;
+        fetch(basePath + '/api/organizations/' + orgId + '/members')
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var members = data.members || [];
+            if (members.length === 0) {
+              select.innerHTML = '<option value="" disabled>No team members available</option>';
+              return;
+            }
+            members.forEach(function (m) {
+              var opt = document.createElement('option');
+              opt.value = m._id;
+              opt.textContent = (m.name || '') + ' (' + (m.email || '') + ')';
+              select.appendChild(opt);
+            });
+          });
+      }
+
+      document.getElementById('openNewProjectModalBtn').onclick = openNewProjectModal;
+      document.getElementById('closeNewProjectModalBtn').onclick = closeNewProjectModal;
+      document.getElementById('cancelNewProjectBtn').onclick = closeNewProjectModal;
+      document.getElementById('newProjectModalBackdrop').onclick = function (e) {
+        if (e.target === this) closeNewProjectModal();
+      };
+
+      document.getElementById('newProjectForm').onsubmit = function (e) {
+        e.preventDefault();
+        var form = e.target;
+        var teamEl = document.getElementById('newProjectTeamMembers');
+        var teamSelected = [];
+        for (var i = 0; i < teamEl.options.length; i++) {
+          if (teamEl.options[i].selected && teamEl.options[i].value) teamSelected.push(teamEl.options[i].value);
+        }
+        var payload = {
+          name: form.name.value,
+          description: form.description.value,
+          status: form.status.value,
+          priority: form.priority.value,
+          startDate: form.startDate.value || null,
+          endDate: form.endDate.value || null,
+          projectLead: document.getElementById('newProjectLead').value || null,
+          teamMembers: teamSelected,
+          organization: form.organization.value,
+        };
+        var btn = document.getElementById('createProjectBtn');
+        btn.disabled = true;
+        fetch(basePath + '/api/projects', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        })
+          .then(function (r) {
+            return r.json().then(function (data) {
+              return { ok: r.ok, data: data };
+            });
+          })
+          .then(function (result) {
+            btn.disabled = false;
+            if (result.ok) {
+              closeNewProjectModal();
+              alert(result.data.message || 'Project created successfully.');
+              loadProjectsGrid();
+            } else {
+              alert(result.data.message || 'Failed to create project.');
+            }
+          })
+          .catch(function () {
+            btn.disabled = false;
+            alert('Failed to create project.');
+          });
+      };
+
+      loadProjectsGrid();
+    })();
+  </script>
+</body>
+
+</html>

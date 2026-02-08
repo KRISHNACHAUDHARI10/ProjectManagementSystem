@@ -1,0 +1,230 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f6ff;
+}
+
+.register-container {
+    width: 100%;
+    max-width: 1000px;
+    height: 620px;
+    display: flex;
+    background: #ffffff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 18px 45px rgba(3, 94, 252, 0.18);
+}
+
+.register-image {
+    flex: 1;
+    background-image: url("../../public/images/ragister.png");
+    background-size: cover;
+    background-position: center;
+}
+
+.register-form-wrapper {
+    flex: 1;
+    padding: 40px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.register-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: rgb(3, 94, 252);
+    margin-bottom: 6px;
+}
+
+.register-subtitle {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 26px;
+}
+
+.register-login-text {
+    margin-top: 18px;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.register-login-link {
+    color: rgb(3, 94, 252);
+    font-weight: 600;
+    text-decoration: none;
+    margin-left: 4px;
+}
+
+.register-login-link:hover {
+    text-decoration: underline;
+}
+
+.register-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 18px;
+    row-gap: 16px;
+}
+
+.register-form .form-group:nth-child(1),
+.register-form .form-group:nth-child(2) {
+    grid-column: span 2;
+}
+
+.register-form .form-group:nth-child(3),
+.register-form .form-group:nth-child(4),
+.register-form .form-group:nth-child(5),
+.register-form .form-group:nth-child(6) {
+    grid-column: span 1;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group select {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    background-color: #ffffff;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 8L10 12L14 8' stroke='%239CA3AF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 14px 14px;
+}
+
+.form-group select.disabled-select {
+    background-color: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
+}
+
+.form-group input::placeholder {
+    color: #9ca3af;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: rgb(3, 94, 252);
+    box-shadow: 0 0 0 3px rgba(3, 94, 252, 0.18);
+    background-color: #f9fbff;
+}
+
+.register-button {
+    grid-column: span 2;
+    margin-top: 10px;
+    padding: 12px 16px;
+    border-radius: 999px;
+    border: none;
+    background: rgb(3, 94, 252);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 14px 30px rgba(3, 94, 252, 0.35);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.register-button:hover {
+    background: rgb(2, 78, 209);
+    transform: translateY(-1px);
+    box-shadow: 0 18px 40px rgba(3, 94, 252, 0.45);
+}
+
+.register-button:active {
+    transform: translateY(0);
+    box-shadow: 0 10px 20px rgba(3, 94, 252, 0.3);
+}
+
+/* Toast notifications */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 9999;
+}
+
+.toast {
+    min-width: 260px;
+    max-width: 320px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 13px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.toast--error {
+    background-color: #dc2626; /* red */
+}
+
+.toast--success {
+    background-color: #16a34a; /* green */
+}
+
+.toast-close {
+    margin-left: 12px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+@media (max-width: 900px) {
+    .register-container {
+        max-width: 540px;
+        height: auto;
+        flex-direction: column;
+    }
+
+    .register-image {
+        height: 220px;
+    }
+
+    .register-form-wrapper {
+        padding: 28px 22px 32px;
+    }
+
+    .register-form {
+        grid-template-columns: 1fr;
+    }
+
+    .register-form .form-group,
+    .register-button {
+        grid-column: span 1;
+    }
+}
+

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Team Members</title>
+    <link rel="stylesheet" href="/public/css/admin-dashboard.css" />
+    <link rel="stylesheet" href="/public/css/pm-common.css" />
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="org-dropdown-wrapper">
+                <button type="button" class="org-switcher" id="orgSwitcherBtn" aria-haspopup="true"
+                    aria-expanded="false">
+                    <span class="org-switcher-photo-wrap" id="orgSwitcherPhotoWrap"><span
+                            class="org-switcher-photo-placeholder">🏢</span></span>
+                    <span class="org-switcher-name" id="orgSwitcherName">Select organization</span>
+                    <span class="org-switcher-arrow" id="orgSwitcherArrow">▼</span>
+                </button>
+                <div class="org-dropdown-list" id="orgDropdownList" role="listbox"></div>
+            </div>
+            <nav class="admin-nav">
+                <a href="/project-manager/dashboard" class="admin-nav-item">
+                    <span class="icon">🏠</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/project-manager/pending-requests" class="admin-nav-item">
+                    <span class="icon">⏳</span>
+                    <span>Pending Requests</span>
+                </a>
+                <a href="/project-manager/team-members" class="admin-nav-item active">
+                    <span class="icon">👥</span>
+                    <span>Team Members</span>
+                </a>
+                <a href="/project-manager/meeting-minutes" class="admin-nav-item">
+                    <span class="icon">📄</span>
+                    <span>Meeting Minutes</span>
+                </a>
+
+                <div class="admin-nav-item nav-toggle" data-target="pmProjectsSubmenu">
+                    <span class="icon">📁</span>
+                    <span>Projects</span>
+                    <span class="chevron">▸</span>
+                </div>
+                <div id="pmProjectsSubmenu" class="admin-nav-submenu" aria-hidden="true"></div>
+            </nav>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <div class="admin-header-left"></div>
+                <div class="admin-header-right">
+                    <button class="theme-toggle theme-toggle--icon" id="themeToggleBtn" type="button">
+                        <span class="theme-icon" id="themeIconSun">☼</span>
+                        <span class="theme-icon" id="themeIconMoon">☾</span>
+                    </button>
+                    <div class="avatar-wrapper">
+                        <div class="admin-avatar" id="pmAvatar">P</div>
+                        <div class="avatar-menu" id="avatarMenu">
+                            <button class="avatar-menu-item" id="logoutMenuItem" type="button">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="admin-content-card">
+                <h2 class="admin-section-title">Team Members</h2>
+                <p class="admin-section-subtitle">View all team members assigned to your projects.</p>
+
+                <div class="table-wrapper" style="margin-top: 20px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Project Name</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teamMembersTableBody">
+                            <tr>
+                                <td colspan="4" style="text-align:center; font-size: 14px; color: #6b7280;">
+                                    Loading team members...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/public/js/pm-common.js"></script>
+    <script>
+        (function () {
+            var basePath = '/project-manager';
+            loadPmCommon(basePath, 'team-members');
+
+            var tableBody = document.getElementById('teamMembersTableBody');
+
+            function loadTeamMembers() {
+                if (!tableBody) return;
+                fetch(basePath + '/api/team-members')
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        var members = data.teamMembers || [];
+                        tableBody.innerHTML = '';
+
+                        if (members.length === 0) {
+                            tableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; font-size: 14px; color: #6b7280;">No team members found.</td></tr>';
+                            return;
+                        }
+
+                        members.forEach(function (m) {
+                            var tr = document.createElement('tr');
+                            tr.innerHTML =
+                                '<td>' + (m.name || '—') + '</td>' +
+                                '<td>' + (m.email || '—') + '</td>' +
+                                '<td>' + (m.role || 'Member') + '</td>' +
+                                '<td>' + (m.projectName || '—') + '</td>';
+                            tableBody.appendChild(tr);
+                        });
+                    })
+                    .catch(function () {
+                        tableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; font-size: 14px; color: #dc2626;">Failed to load team members.</td></tr>';
+                    });
+            }
+
+            loadTeamMembers();
+        })();
+    </script>
+</body>
+
+</html>

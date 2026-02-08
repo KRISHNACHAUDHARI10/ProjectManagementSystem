@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project Details - Member</title>
+    <link rel="stylesheet" href="/public/css/admin-dashboard.css" />
+    <link rel="stylesheet" href="/public/css/pm-common.css" />
+    <style>
+        /* Objectives Styles */
+        .objective-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .objective-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .objective-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0 0 8px 0;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-Planned {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-In-Progress {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-Completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .key-results {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .key-result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .key-result-title {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 14px;
+        }
+
+        .progress-bar-container {
+            width: 180px;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+            transition: width 0.5s ease-out;
+        }
+
+        .progress-text {
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        /* Standard Page/Card/Button Styles */
+        .page {
+            display: none;
+        }
+
+        .page-header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #1e40af;
+        }
+
+        .page-header p {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .meeting-action-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="org-dropdown-wrapper">
+                <button type="button" class="org-switcher" id="orgSwitcherBtn">
+                    <span class="org-switcher-photo-wrap" id="orgSwitcherPhotoWrap"><span
+                            class="org-switcher-photo-placeholder">🏢</span></span>
+                    <span class="org-switcher-name" id="orgSwitcherName">Organization</span>
+                    <span class="org-switcher-arrow">▼</span>
+                </button>
+                <div class="org-dropdown-list" id="orgDropdownList"></div>
+            </div>
+            <nav class="admin-nav">
+                <a href="/member/dashboard" class="admin-nav-item">
+                    <span class="icon">🏠</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/member/projects" class="admin-nav-item">
+                    <span class="icon">🔍</span>
+                    <span>Browse Projects</span>
+                </a>
+                <div class="admin-nav-item nav-toggle" data-target="memberProjectsSubmenu">
+                    <span class="icon">📁</span>
+                    <span>My Projects</span>
+                    <span class="chevron">▸</span>
+                </div>
+                <div id="memberProjectsSubmenu" class="admin-nav-submenu" aria-hidden="true"></div>
+            </nav>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <div class="admin-header-left">
+                    <a href="/member/projects" style="font-size: 14px; color: rgb(3, 94, 252); text-decoration: none;">←
+                        Back to Projects</a>
+                </div>
+                <div class="admin-header-right">
+                    <button class="theme-toggle theme-toggle--icon" id="themeToggleBtn" type="button">
+                        <span class="theme-icon">☼</span>
+                        <span class="theme-icon">☾</span>
+                    </button>
+                    <div class="avatar-wrapper">
+                        <div class="admin-avatar" id="pmAvatar">M</div>
+                        <div class="avatar-menu" id="avatarMenu">
+                            <button class="avatar-menu-item" id="logoutMenuItem" type="button">Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="admin-content-card" id="projectDetailSection">
+                <h2 class="admin-section-title" id="projectTitle">—</h2>
+                <p class="admin-section-subtitle" id="projectMeta">—</p>
+
+                <!-- Meeting Overviews Section -->
+                <div id="meetingsSection">
+                    <div
+                        style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); padding: 24px 28px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 4px 15px rgba(30, 64, 175, 0.2);">
+                        <h2 style="font-size: 24px; font-weight: 700; color: #ffffff; margin: 0 0 6px 0;">📋 Meeting
+                            Overviews</h2>
+                        <p style="color: rgba(255,255,255,0.85); font-size: 14px; margin: 0;">View all project meetings
+                        </p>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;">
+                        <button type="button" class="meeting-action-btn" onclick="showTab('meetings')"
+                            style="background: #1e40af; color: #ffffff; box-shadow: 0 2px 8px rgba(30, 64, 175, 0.25);">
+                            📅 Meetings
+                        </button>
+                        <button type="button" class="meeting-action-btn" onclick="showTab('view-minutes')"
+                            style="background: #6366f1; color: #ffffff; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);">
+                            📄 View Minutes
+                        </button>
+                        <button type="button" class="meeting-action-btn" onclick="showTab('objectives')"
+                            style="background: #f59e0b; color: #ffffff; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);">
+                            🎯 Objectives
+                        </button>
+                    </div>
+
+                    <!-- Upcoming Meetings Section -->
+                    <div
+                        style="background: #ffffff; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e5e7eb;">
+                        <h3
+                            style="font-size: 18px; font-weight: 600; color: #1e293b; margin: 0 0 20px 0; display: flex; align-items: center; gap: 10px;">
+                            <span style="background: #dbeafe; padding: 6px 10px; border-radius: 8px;">📅</span>
+                            Upcoming Meetings
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;"
+                            id="upcomingMeetingsGrid">
+                            <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748b;">Loading
+                                upcoming
+                                meetings...</div>
+                        </div>
+                    </div>
+
+                    <!-- Past Meetings Section -->
+                    <div
+                        style="background: #ffffff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e5e7eb;">
+                        <h3
+                            style="font-size: 18px; font-weight: 600; color: #1e293b; margin: 0 0 20px 0; display: flex; align-items: center; gap: 10px;">
+                            <span style="background: #e2e8f0; padding: 6px 10px; border-radius: 8px;">📁</span>
+                            Past Meetings
+                        </h3>
+                        <div style="overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
+                                <thead>
+                                    <tr style="background: #f8fafc;">
+                                        <th
+                                            style="padding: 14px 12px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 13px;">
+                                            Date</th>
+                                        <th
+                                            style="padding: 14px 12px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 13px;">
+                                            Meeting Name</th>
+                                        <th
+                                            style="padding: 14px 12px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 13px;">
+                                            Moderator</th>
+                                        <th
+                                            style="padding: 14px 12px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 13px;">
+                                            Participants</th>
+                                        <th
+                                            style="padding: 14px 12px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 13px;">
+                                            Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pastMeetingsTable">
+                                    <tr>
+                                        <td colspan="5" style="padding: 40px; text-align: center; color: #64748b;">
+                                            Loading past meetings...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- View All Minutes Archive Section -->
+                <div id="viewMinutesSection" style="display: none;">
+                    <div
+                        style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); padding: 24px 28px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 4px 15px rgba(30, 64, 175, 0.2);">
+                        <h2 style="font-size: 24px; font-weight: 700; color: #ffffff; margin: 0 0 6px 0;">📄 Meeting
+                            Minutes Archive
+                        </h2>
+                        <p style="color: rgba(255,255,255,0.85); font-size: 14px; margin: 0;">View recorded meeting
+                            minutes</p>
+                    </div>
+
+                    <div
+                        style="background: #ffffff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e5e7eb;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3
+                                style="font-size: 18px; font-weight: 600; color: #1e293b; margin: 0; display: flex; align-items: center; gap: 10px;">
+                                <span style="background: #e2e8f0; padding: 6px 10px; border-radius: 8px;">📁</span>
+                                Past Meetings
+                            </h3>
+                            <button onclick="showTab('meetings')"
+                                style="padding: 8px 16px; background: #f1f5f9; color: #475569; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;">←
+                                Back to Overviews</button>
+                        </div>
+
+                        <div style="overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
+                                <thead>
+                                    <tr style="background: #f8fafc;">
+                                        <th
+                                            style="padding: 14px 12px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 13px;">
+                                            Date</th>
+                                        <th
+                                            style="padding: 14px 12px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 13px;">
+                                            Meeting Name</th>
+                                        <th
+                                            style="padding: 14px 12px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 13px;">
+                                            Moderator</th>
+                                        <th
+                                            style="padding: 14px 12px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 13px;">
+                                            Action Items</th>
+                                        <th
+                                            style="padding: 14px 12px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; font-size: 13px;">
+                                            Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="archiveMinutesTable">
+                                    <tr>
+                                        <td colspan="5" style="padding: 40px; text-align: center; color: #64748b;">
+                                            Loading past meetings...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Objectives Section (hidden by default) -->
+                <div id="objectivesSection" style="display: none;">
+                    <div
+                        style="background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); padding: 24px 28px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2);">
+                        <div>
+                            <h2 style="font-size: 24px; font-weight: 700; color: #ffffff; margin: 0 0 6px 0;">🎯
+                                Objectives Overview
+                            </h2>
+                            <p style="color: rgba(255,255,255,0.85); font-size: 14px; margin: 0;">Track OKRs for this
+                                project</p>
+                        </div>
+                    </div>
+
+                    <div id="objectivesList">
+                        <!-- Objectives will be rendered here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Meeting Details Modal -->
+    <div id="meetingDetailsModal" class="modal-overlay"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
+        <div class="modal-content"
+            style="background: #ffffff; border-radius: 16px; max-width: 600px; width: 90%; max-height: 85vh; overflow-y: auto; box-shadow: 0 25px 50px rgba(0,0,0,0.25); position: relative; margin: auto; top: 50%; transform: translateY(-50%);">
+            <div
+                style="padding: 24px 28px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 20px; font-weight: 700; color: #1e293b; margin: 0;">📋 Meeting Details</h3>
+                <button onclick="closeMeetingModal()"
+                    style="background: #f1f5f9; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; color: #64748b;">×</button>
+            </div>
+            <div id="meetingDetailsContent" style="padding: 28px;">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="/public/js/pm-common.js"></script>
+    <script>
+        (function () {
+            loadPmCommon('/member', 'dashboard');
+            var path = window.location.pathname;
+            var match = path.match(/\/member\/projects\/([a-f0-9]+)/i);
+            var projectId = match ? match[1] : null;
+
+            var urlParams = new URLSearchParams(window.location.search);
+            var currentTab = urlParams.get('tab') || 'meetings';
+
+            var meetingsSection = document.getElementById('meetingsSection');
+            var viewMinutesSection = document.getElementById('viewMinutesSection');
+            var objectivesSection = document.getElementById('objectivesSection');
+
+            window.showTab = function (tab) {
+                if (meetingsSection) meetingsSection.style.display = 'none';
+                if (viewMinutesSection) viewMinutesSection.style.display = 'none';
+                if (objectivesSection) objectivesSection.style.display = 'none';
+
+                var projectTitle = document.getElementById('projectTitle');
+                var projectMeta = document.getElementById('projectMeta');
+
+                if (tab === 'view-minutes') {
+                    if (projectTitle) projectTitle.style.display = 'none';
+                    if (projectMeta) projectMeta.style.display = 'none';
+                } else {
+                    if (projectTitle) projectTitle.style.display = 'block';
+                    if (projectMeta) projectMeta.style.display = 'block';
+                }
+
+                var currentUrl = new URL(window.location.href);
+                currentUrl.searchParams.set('tab', tab);
+                window.history.pushState({}, '', currentUrl);
+
+                if (tab === 'view-minutes') {
+                    if (viewMinutesSection) viewMinutesSection.style.display = 'block';
+                    loadArchiveMinutes();
+                } else if (tab === 'objectives') {
+                    if (objectivesSection) objectivesSection.style.display = 'block';
+                    loadObjectives();
+                } else {
+                    if (meetingsSection) meetingsSection.style.display = 'block';
+                    loadMeetings();
+                }
+            }
+
+            function loadObjectives() {
+                var list = document.getElementById('objectivesList');
+                if (!projectId) return;
+
+                fetch('/member/api/projects/' + projectId + '/objectives')
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        var objectivesData = data.objectives || [];
+                        renderObjectives(objectivesData);
+                    })
+                    .catch(function (err) {
+                        console.error('Error loading objectives:', err);
+                    });
+            }
+
+            function renderObjectives(data) {
+                var list = document.getElementById('objectivesList');
+                if (data.length === 0) {
+                    list.innerHTML = `<div style="text-align: center; padding: 60px; color: #64748b;">No objectives defined for this project.</div>`;
+                    return;
+                }
+
+                var html = '';
+                data.forEach(function (obj) {
+                    html += `
+            <div class="objective-card">
+              <div class="objective-header">
+                <div style="flex: 1;">
+                  <h3 class="objective-title">${obj.title}</h3>
+                  <p style="color: #64748b; font-size: 14px; margin-bottom: 8px;">${obj.description || 'No description'}</p>
+                </div>
+                <span class="status-badge status-${obj.status.replace(/ /g, '-')}">${obj.status}</span>
+              </div>
+              <div class="key-results">
+                <h4 style="font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 16px;">Key Results</h4>`;
+
+                    if (obj.keyResults && obj.keyResults.length > 0) {
+                        obj.keyResults.forEach(function (kr) {
+                            var progress = Math.min(100, Math.round((kr.current / kr.target) * 100));
+                            html += `
+                <div class="key-result-item">
+                  <div style="flex: 1;">
+                    <div class="key-result-title">${kr.title}</div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+                      <div class="progress-bar-container">
+                        <div class="progress-fill" style="width: ${progress}%"></div>
+                      </div>
+                      <span class="progress-text">${kr.current} / ${kr.target} ${kr.unit || ''} (${progress}%)</span>
+                    </div>
+                  </div>
+                  <span class="status-badge" style="background:#f1f5f9; color:#475569; font-size:11px;">${kr.status}</span>
+                </div>`;
+                        });
+                    } else {
+                        html += '<p style="color: #64748b; font-size: 13px;">No key results defined.</p>';
+                    }
+                    html += `</div></div>`;
+                });
+                list.innerHTML = html;
+            }
+
+            var meetingsData = {};
+
+            window.showMeetingDetails = function (meetingId) {
+                var meeting = meetingsData[meetingId];
+                if (!meeting) return;
+
+                var agendaItemsHtml = '';
+                if (meeting.agendaItems && meeting.agendaItems.length > 0) {
+                    meeting.agendaItems.forEach(function (item, index) {
+                        agendaItemsHtml += '<div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 8px;">';
+                        agendaItemsHtml += '<span style="background: #1e40af; color: #fff; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;">' + (index + 1) + '</span>';
+                        agendaItemsHtml += '<span style="flex: 1; font-weight: 500; color: #1e293b;">' + item.title + '</span>';
+                        agendaItemsHtml += '<span style="color: #64748b; font-size: 13px;">' + item.duration + ' min</span>';
+                        agendaItemsHtml += '</div>';
+                    });
+                }
+
+                var html = `
+          <div style="background: #f8fafc; padding: 16px; border-radius: 10px; margin-bottom: 20px;">
+            <p style="font-size: 12px; color: #64748b; margin: 0 0 4px 0;">📌 Title</p>
+            <p style="font-size: 15px; font-weight: 600; color: #1e293b; margin: 0;">${meeting.title || '—'}</p>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+            <div style="background: #f8fafc; padding: 16px; border-radius: 10px;">
+              <p style="font-size: 12px; color: #64748b; margin: 0 0 4px 0;">📅 Date</p>
+              <p style="font-size: 15px; font-weight: 600; color: #1e293b; margin: 0;">${formatDate(meeting.date)}</p>
+            </div>
+            <div style="background: #f8fafc; padding: 16px; border-radius: 10px;">
+              <p style="font-size: 12px; color: #64748b; margin: 0 0 4px 0;">🕐 Time</p>
+              <p style="font-size: 15px; font-weight: 600; color: #1e293b; margin: 0;">${formatTime(meeting.time)}</p>
+            </div>
+          </div>
+          <div style="background: #f8fafc; padding: 16px; border-radius: 10px; margin-bottom: 20px;">
+            <p style="font-size: 12px; color: #64748b; margin: 0 0 4px 0;">📝 Agenda Description</p>
+            <p style="font-size: 14px; color: #374151; margin: 0; line-height: 1.6;">${meeting.description || 'No description'}</p>
+          </div>
+          <div style="margin-top: 20px;">
+            <h4 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0 0 12px 0;">📋 Agenda Items</h4>
+            ${agendaItemsHtml}
+          </div>
+        `;
+
+                document.getElementById('meetingDetailsContent').innerHTML = html;
+                document.getElementById('meetingDetailsModal').style.display = 'block';
+            };
+
+            window.closeMeetingModal = function () {
+                document.getElementById('meetingDetailsModal').style.display = 'none';
+            };
+
+            function loadMeetings() {
+                var upcomingGrid = document.getElementById('upcomingMeetingsGrid');
+                var pastTable = document.getElementById('pastMeetingsTable');
+                if (!projectId) return;
+
+                fetch('/member/api/projects/' + projectId + '/meetings')
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        var upcoming = data.upcomingMeetings || [];
+                        var past = data.pastMeetings || [];
+
+                        if (upcoming.length === 0) {
+                            upcomingGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748b;">No upcoming meetings scheduled.</div>';
+                        } else {
+                            var html = '';
+                            upcoming.forEach(function (m) {
+                                meetingsData[m._id] = m;
+                                html += `
+                  <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; cursor: pointer;" onclick="showMeetingDetails('${m._id}')">
+                    <h4 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0 0 12px 0;">${m.title}</h4>
+                    <div style="color: #64748b; font-size: 13px; margin-bottom: 12px;">📆 ${formatDate(m.date)} • ${formatTime(m.time)}</div>
+                    <button class="meeting-action-btn" style="padding: 8px 14px; border: 1px solid #1e40af; background: transparent; color: #1e40af; border-radius: 6px; font-size: 12px;">View Details</button>
+                  </div>`;
+                            });
+                            upcomingGrid.innerHTML = html;
+                        }
+
+                        if (past.length === 0) {
+                            pastTable.innerHTML = '<tr><td colspan="5" style="padding: 40px; text-align: center; color: #64748b;">No past meetings found.</td></tr>';
+                        } else {
+                            var html = '';
+                            past.forEach(function (m) {
+                                html += `<tr>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #e2e8f0;">${formatDate(m.date)}</td>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #e2e8f0; font-weight: 500;">${m.title}</td>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #e2e8f0;">${m.moderator || '—'}</td>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #e2e8f0;">${m.participants || '—'}</td>
+                  <td style="padding: 14px 12px; border-bottom: 1px solid #e2e8f0;"><span class="status-badge" style="background:#f1f5f9; color:#475569;">${m.status}</span></td>
+                </tr>`;
+                            });
+                            pastTable.innerHTML = html;
+                        }
+                    });
+            }
+
+            function loadArchiveMinutes() {
+                var tbody = document.getElementById('archiveMinutesTable');
+                if (!tbody || !projectId) return;
+
+                fetch('/member/api/projects/' + projectId + '/minutes')
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        var minutes = data.minutes || [];
+                        if (minutes.length === 0) {
+                            tbody.innerHTML = '<tr><td colspan="5" style="padding: 40px; text-align: center; color: #64748b;">No meeting minutes recorded yet.</td></tr>';
+                            return;
+                        }
+                        var html = '';
+                        minutes.forEach(function (min) {
+                            var m = min.meetingAgenda || {};
+                            html += `<tr>
+                <td style="padding: 14px 12px; border-bottom: 1px solid #e2e8f0;">${formatDate(min.date)}</td>
+                <td style="padding: 14px 12px; border-bottom: 1px solid #e2e8f0; font-weight: 500;">${m.title || 'Untitled'}</td>
+                <td style="padding: 14px 12px; border-bottom: 1px solid #e2e8f0;">${min.recordedBy?.fullName || '—'}</td>
+                <td style="padding: 14px 12px; border-bottom: 1px solid #e2e8f0;">${min.actionItems?.length || 0} Actions</td>
+                <td style="padding: 14px 12px; border-bottom: 1px solid #e2e8f0;">
+                  <button style="padding: 6px 12px; border: none; background: #1e40af; color: #ffffff; border-radius: 5px; font-size: 12px; cursor: pointer;">View</button>
+                </td>
+              </tr>`;
+                        });
+                        tbody.innerHTML = html;
+                    });
+            }
+
+            function formatDate(dateStr) {
+                var date = new Date(dateStr);
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            }
+
+            function formatTime(timeStr) {
+                if (!timeStr) return '';
+                var parts = timeStr.split(':');
+                var hours = parseInt(parts[0]);
+                var mins = parts[1] || '00';
+                var ampm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12 || 12;
+                return hours + ':' + mins + ' ' + ampm;
+            }
+
+            function loadProject() {
+                if (!projectId) return;
+                fetch('/member/api/projects')
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        var p = data.projects.find(x => x._id === projectId);
+                        if (p) {
+                            document.getElementById('projectTitle').textContent = p.name || '—';
+                            document.getElementById('projectMeta').textContent = (p.status || '') + ' · ' + (p.priority || '');
+                        }
+                    });
+            }
+
+            loadProject();
+            showTab(currentTab);
+        })();
+    </script>
+</body>
+
+</html>

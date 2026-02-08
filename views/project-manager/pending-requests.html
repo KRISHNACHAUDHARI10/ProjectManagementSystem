@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pending Requests</title>
+  <link rel="stylesheet" href="/public/css/admin-dashboard.css" />
+  <link rel="stylesheet" href="/public/css/pm-common.css" />
+</head>
+
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="org-dropdown-wrapper">
+        <button type="button" class="org-switcher" id="orgSwitcherBtn">
+          <span class="org-switcher-photo-wrap" id="orgSwitcherPhotoWrap"><span
+              class="org-switcher-photo-placeholder">🏢</span></span>
+          <span class="org-switcher-name" id="orgSwitcherName">Select organization</span>
+          <span class="org-switcher-arrow">▼</span>
+        </button>
+        <div class="org-dropdown-list" id="orgDropdownList"></div>
+      </div>
+      <nav class="admin-nav">
+        <a href="/project-manager/dashboard" class="admin-nav-item">
+          <span class="icon">🏠</span>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="/project-manager/pending-requests" class="admin-nav-item active">
+          <span class="icon">⏳</span>
+          <span>Pending Requests</span>
+        </a>
+        <a href="/project-manager/team-members" class="admin-nav-item">
+          <span class="icon">👥</span>
+          <span>Team Members</span>
+        </a>
+        <a href="/project-manager/meeting-minutes" class="admin-nav-item">
+          <span class="icon">📄</span>
+          <span>Meeting Minutes</span>
+        </a>
+
+        <div class="admin-nav-item nav-toggle" data-target="pmProjectsSubmenu">
+          <span class="icon">📁</span>
+          <span>Projects</span>
+          <span class="chevron">▸</span>
+        </div>
+        <div id="pmProjectsSubmenu" class="admin-nav-submenu" aria-hidden="true"></div>
+      </nav>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-header">
+        <div class="admin-header-left"></div>
+        <div class="admin-header-right">
+          <button class="theme-toggle theme-toggle--icon" id="themeToggleBtn" type="button">
+            <span class="theme-icon">☼</span>
+            <span class="theme-icon">☾</span>
+          </button>
+          <div class="avatar-wrapper">
+            <div class="admin-avatar" id="pmAvatar">P</div>
+            <div class="avatar-menu" id="avatarMenu">
+              <button class="avatar-menu-item" id="logoutMenuItem" type="button">Logout</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="admin-content-card">
+        <h2 class="admin-section-title">Pending Requests</h2>
+        <p class="admin-section-subtitle">Member requests to join your projects. Approve or reject.</p>
+        <div class="table-wrapper" style="margin-top: 20px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>Member</th>
+                <th>Email</th>
+                <th>Requested</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pendingRequestsBody">
+              <tr>
+                <td colspan="5" style="text-align:center; color: #6b7280;">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/public/js/pm-common.js"></script>
+  <script>
+    (function () {
+      var basePath = '/project-manager';
+      loadPmCommon(basePath, 'pending-requests');
+
+      function loadRequests() {
+        var tbody = document.getElementById('pendingRequestsBody');
+        if (!tbody) return;
+        fetch(basePath + '/api/pending-requests')
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var requests = data.requests || [];
+            tbody.innerHTML = '';
+            if (requests.length === 0) {
+              tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#6b7280;">No pending requests.</td></tr>';
+              return;
+            }
+            requests.forEach(function (r) {
+              var tr = document.createElement('tr');
+              var projectName = (r.project && r.project.name) ? r.project.name : '—';
+              var userName = (r.user && r.user.name) ? r.user.name : '—';
+              var userEmail = (r.user && r.user.email) ? r.user.email : '—';
+              var date = r.createdAt ? new Date(r.createdAt).toLocaleString() : '—';
+              tr.innerHTML =
+                '<td>' + projectName + '</td>' +
+                '<td>' + userName + '</td>' +
+                '<td>' + userEmail + '</td>' +
+                '<td>' + date + '</td>' +
+                '<td>' +
+                '<button type="button" class="btn-approve" data-id="' + r._id + '" style="padding:6px 12px;border-radius:6px;border:none;background:#16a34a;color:#fff;font-size:12px;cursor:pointer;margin-right:8px;">Approve</button>' +
+                '<button type="button" class="btn-reject" data-id="' + r._id + '" style="padding:6px 12px;border-radius:6px;border:none;background:#dc2626;color:#fff;font-size:12px;cursor:pointer;">Reject</button>' +
+                '</td>';
+              tbody.appendChild(tr);
+            });
+            tbody.querySelectorAll('.btn-approve').forEach(function (btn) {
+              btn.onclick = function () {
+                var id = btn.getAttribute('data-id');
+                if (!id) return;
+                btn.disabled = true;
+                fetch(basePath + '/api/requests/' + id + '/approve', { method: 'POST' })
+                  .then(function (r) { return r.json(); })
+                  .then(function (result) {
+                    alert(result.message || 'Approved.');
+                    loadRequests();
+                  })
+                  .catch(function () { btn.disabled = false; });
+              };
+            });
+            tbody.querySelectorAll('.btn-reject').forEach(function (btn) {
+              btn.onclick = function () {
+                if (!confirm('Reject this request? The request will be deleted.')) return;
+                var id = btn.getAttribute('data-id');
+                if (!id) return;
+                btn.disabled = true;
+                fetch(basePath + '/api/requests/' + id + '/reject', { method: 'POST' })
+                  .then(function (r) { return r.json(); })
+                  .then(function (result) {
+                    alert(result.message || 'Rejected.');
+                    loadRequests();
+                  })
+                  .catch(function () { btn.disabled = false; });
+              };
+            });
+          })
+          .catch(function () {
+            document.getElementById('pendingRequestsBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#dc2626;">Failed to load.</td></tr>';
+          });
+      }
+
+      loadRequests();
+    })();
+  </script>
+</body>
+
+</html>
