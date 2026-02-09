@@ -5,6 +5,7 @@ const Organization = require('../models/organization');
 exports.getPendingUsers = async (req, res) => {
   try {
     const pendingUsers = await User.find({ status: 'PENDING', role: { $in: ['member', 'project_manager'] } })
+      .populate('organization', 'name')
       .select('name email role organization createdAt')
       .sort({ createdAt: -1 });
 
@@ -28,6 +29,7 @@ exports.getApprovedUsers = async (req, res) => {
       status: 'APPROVED',
       role: { $in: ['member', 'project_manager'] },
     })
+      .populate('organization', 'name')
       .select('name email role organization createdAt')
       .sort({ createdAt: -1 });
 

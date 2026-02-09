@@ -34,7 +34,7 @@ app.use(
     }),
     cookie: {
       httpOnly: true,
-      maxAge: 7 * 24 * 60 * 60 * 1000, 
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     },
   })
 );
@@ -44,7 +44,7 @@ app.use('/public', express.static(path.join(__dirname, 'public')));
 
 
 app.get('/api/me', (req, res) => {
-  
+
   if (!req.session || !req.session.user) {
     return res.status(200).json({ user: null });
   }
@@ -59,7 +59,12 @@ app.use('/', organizationRoutes);
 app.use('/project-manager', projectManagerRoutes);
 app.use('/member', memberRoutes);
 
+// Serve admin SPA for specific admin URLs so direct navigation works
+app.get(['/admin', '/admin/dashboard', '/admin/organizations', '/admin/pending-approvals', '/admin/approved-users'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'views', 'admin', 'dashboard.html'));
+});
 
+// Root redirect
 app.get('/', (req, res) => {
   res.redirect('/register');
 });

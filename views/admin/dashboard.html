@@ -15,19 +15,19 @@
         Organization</button>
 
       <nav class="admin-nav">
-        <a href="#" class="admin-nav-item active" data-section="dashboard">
+        <a href="/admin/dashboard" class="admin-nav-item active" data-section="dashboard">
           <span class="icon">D</span>
           <span>Dashboard</span>
         </a>
-        <a href="#" class="admin-nav-item" data-section="organizations">
+        <a href="/admin/organizations" class="admin-nav-item" data-section="organizations">
           <span class="icon">O</span>
           <span>Organizations</span>
         </a>
-        <a href="#" class="admin-nav-item" data-section="pending-approvals">
+        <a href="/admin/pending-approvals" class="admin-nav-item" data-section="pending-approvals">
           <span class="icon">P</span>
           <span>Approvals</span>
         </a>
-        <a href="#" class="admin-nav-item" data-section="approved-users">
+        <a href="/admin/approved-users" class="admin-nav-item" data-section="approved-users">
           <span class="icon">A</span>
           <span>Approved Users</span>
         </a>
@@ -260,12 +260,7 @@
         </div>
         <div class="form-group">
           <label for="orgDescription">Description</label>
-          <textarea
-            id="orgDescription"
-            name="description"
-            rows="3"
-            placeholder="Short description"
-          ></textarea>
+          <textarea id="orgDescription" name="description" rows="3" placeholder="Short description"></textarea>
         </div>
         <div class="form-group">
           <label for="orgLogo">Company Logo</label>
@@ -412,7 +407,7 @@
             <td>${user.name}</td>
             <td>${user.email}</td>
             <td>${user.role === 'project_manager' ? 'Project Manager' : 'Member'}</td>
-            <td>${user.organization || '-'}</td>
+            <td>${user.organization ? (user.organization.name || user.organization) : '-'}</td>
             <td>
               <button
                 type="button"
@@ -515,7 +510,7 @@
             <td>${user.name}</td>
             <td>${user.email}</td>
             <td>${user.role === 'project_manager' ? 'Project Manager' : 'Member'}</td>
-            <td>${user.organization || '-'}</td>
+            <td>${user.organization ? (user.organization.name || user.organization) : '-'}</td>
             <td>${createdAt}</td>
           `;
           approvedBody.appendChild(tr);
@@ -568,14 +563,33 @@
       }
     }
 
+    // Remove SPA click handlers that prevented navigation and instead determine section from URL on load
     // Attach click handlers to navigation items
-    document.querySelectorAll('.admin-nav-item[data-section]').forEach((navItem) => {
-      navItem.addEventListener('click', (e) => {
-        e.preventDefault();
-        const sectionId = navItem.getAttribute('data-section');
-        showSection(sectionId);
+    // document.querySelectorAll('.admin-nav-item[data-section]').forEach((navItem) => {
+    //   navItem.addEventListener('click', (e) => {
+    //     e.preventDefault();
+    //     const sectionId = navItem.getAttribute('data-section');
+    //     showSection(sectionId);
+    //   });
+    // });
+
+    // Highlight and show section based on current pathname (server serves the same admin HTML for these paths)
+    (function () {
+      const path = window.location.pathname.toLowerCase();
+      const map = {
+        '/admin': 'dashboard',
+        '/admin/dashboard': 'dashboard',
+        '/admin/organizations': 'organizations',
+        '/admin/pending-approvals': 'pending-approvals',
+        '/admin/approved-users': 'approved-users'
+      };
+      const section = map[path] || 'dashboard';
+      showSection(section);
+      // update active state on nav
+      document.querySelectorAll('.admin-nav-item').forEach(a => {
+        a.classList.toggle('active', a.dataset.section === section);
       });
-    });
+    })();
 
     // Attach click handlers for nav toggle (expand/collapse)
     document.querySelectorAll('.nav-toggle').forEach((toggle) => {
@@ -594,17 +608,14 @@
       });
     });
 
-    // Attach click handlers to subitems
+    // Attach click handlers to subitems (if present) — keep default navigation so URL updates
     document.querySelectorAll('.admin-nav-subitem[data-section]').forEach((subItem) => {
       subItem.addEventListener('click', (e) => {
-        e.preventDefault();
-        const sectionId = subItem.getAttribute('data-section');
-        showSection(sectionId);
+        // no preventDefault here; server routes serve the admin HTML so direct navigation works
       });
     });
 
-    // Show dashboard section by default
-    showSection('dashboard');
+    // Initial section is set above based on URL
 
     // Organization Modal Handling
     const modalBackdrop = document.getElementById('orgModalBackdrop');
@@ -795,10 +806,10 @@
       createdCell.textContent = isNaN(date.getTime())
         ? '-'
         : date.toLocaleDateString(undefined, {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-          });
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        });
       tr.appendChild(createdCell);
 
       // Actions cell
