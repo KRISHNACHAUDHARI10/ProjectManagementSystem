@@ -22,6 +22,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 // Sessions for login
+
 app.use(
   session({
     secret: process.env.SESSION_SECRET || 'super-secret-key',
@@ -61,12 +62,15 @@ app.use('/member', memberRoutes);
 
 // Serve admin SPA for specific admin URLs so direct navigation works
 app.get(['/admin', '/admin/dashboard', '/admin/organizations', '/admin/pending-approvals', '/admin/approved-users'], (req, res) => {
+
   res.sendFile(path.join(__dirname, 'views', 'admin', 'dashboard.html'));
+
 });
 
 // Root redirect
 app.get('/', (req, res) => {
   res.redirect('/register');
+
 });
 
 app.use((req, res) => {
@@ -74,7 +78,6 @@ app.use((req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });

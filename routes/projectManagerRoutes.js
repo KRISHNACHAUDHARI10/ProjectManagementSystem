@@ -29,6 +29,7 @@ router.get('/api/pending-requests', requireProjectManager, projectManagerControl
 router.post('/api/requests/:id/approve', requireProjectManager, projectManagerController.approveJoinRequest);
 router.post('/api/requests/:id/reject', requireProjectManager, projectManagerController.rejectJoinRequest);
 router.post('/api/projects/:id/add-member', requireProjectManager, projectManagerController.addProjectMember);
+router.post('/api/projects/:id/remove-member', requireProjectManager, projectManagerController.removeProjectMember);
 router.get('/api/team-members', requireProjectManager, projectManagerController.getTeamMembersApi);
 
 // Meeting Agenda APIs

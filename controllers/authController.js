@@ -28,6 +28,7 @@ exports.validateRegister = [
     .withMessage('Invalid role selected.'),
   body('organization')
     .custom((value, { req }) => {
+
       if (req.body.role === 'admin') {
         return true;
       }
@@ -37,6 +38,7 @@ exports.validateRegister = [
       return true;
     })
     .withMessage('Organization is required for this role.'),
+
 ];
 
 // GET /register - show register page

@@ -403,6 +403,37 @@ exports.addProjectMember = async (req, res) => {
   }
 };
 
+// POST /project-manager/api/projects/:id/remove-member - remove a member from project
+exports.removeProjectMember = async (req, res) => {
+  try {
+    const userId = req.session?.user?.id;
+    const { memberId } = req.body;
+    if (!userId) return res.status(401).json({ message: 'Not authenticated.' });
+    if (!memberId) return res.status(400).json({ message: 'Member is required.' });
+
+    const pm = await User.findById(userId).select('organization role');
+    if (!pm || pm.role !== 'project_manager') return res.status(403).json({ message: 'Access denied.' });
+
+    const project = await Project.findById(req.params.id);
+    if (!project || project.createdBy.toString() !== userId) {
+      return res.status(403).json({ message: 'Not your project.' });
+    }
+
+    const idx = project.teamMembers.findIndex((id) => id.toString() === memberId);
+    if (idx === -1) {
+      return res.status(400).json({ message: 'Member not found in project.' });
+    }
+
+    project.teamMembers.splice(idx, 1);
+    await project.save();
+
+    res.json({ message: 'Member removed from project.' });
+  } catch (err) {
+    console.error('Error removing member:', err);
+    res.status(500).json({ message: 'Failed to remove member.' });
+  }
+};
+
 // GET /project-manager/api/team-members - list all team members with their project names
 exports.getTeamMembersApi = async (req, res) => {
   try {
